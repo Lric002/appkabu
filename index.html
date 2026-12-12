@@ -809,7 +809,7 @@ b,h2,h3{color:#3e444b}
   </section>
   <section class="sec">
     <button class="btn" id="reset">最初からやり直す</button>
-    <p class="note" style="margin-top:8px">株価は「アプリの実力（星・伸び・更新・目論見書からストアを開いた割合）」と「買われ方」で動き、毎日少しずつ実力へ引き寄せられます。1日の値幅は±20%まで。毎日200コインもらえます。</p>
+    <p class="note" style="margin-top:8px">株価は「アプリの実力（星・伸び・更新・目論見書からストアを開いた割合）」と「買われ方」で動き、毎日少しずつ実力へ引き寄せられます。1日の値幅は±20%まで。毎日500コインもらえます。</p>
   </section>
 </section>
 </main>
@@ -994,7 +994,7 @@ function botsAct(){for(const b of S.bots){const L=live(),a=L[Math.floor(Math.ran
   if(w<0&&b.pos[a.id])trade(b,a,-Math.ceil(b.pos[a.id].q/2))}}
 function value(w){let v=w.cash;for(const id in w.pos)v+=w.pos[id].q*last(S.apps[id]);return v}
 function nextDay(animate){
-  S.day++;S.me.cash+=200;botsAct();
+  S.day++;S.me.cash+=500;botsAct();
   for(const a of live()){a.views+=Math.round(rnd(3,12)+a.growth*40);a.opens+=Math.round(a.views*a.ctr*.05)}
   let path=null;
   for(const a of S.apps){if(S.day<a.ipo||a.delisted)continue;if(S.day===a.ipo&&!a.bars.length){makeBar(a,S.day,rnd(-.05,.25),rnd(300,600));news(`【新規上場】${a.name}（${a.univ}）が本日上場。初値がつきました`);continue}
@@ -1065,7 +1065,7 @@ const ART={
  rocket:`<svg class="art" viewBox="0 0 100 100"><path d="M50 10c14 10 18 30 14 48H36c-4-18 0-38 14-48z" fill="#fff"/><circle cx="50" cy="36" r="7" fill="#3fa9c9"/><path d="M36 50l-12 14 14-2M64 50l12 14-14-2" fill="#ffd45c"/><path d="M42 62q8 22 16 0" fill="#ffb03a"/></svg>`};
 let banI=0,banT=null;
 function renderBanner(){const L=live(),toK=7-S.day%7||7;
-  const inv=[value(S.me),...S.bots.map(b=>value(b)+(S.day-1)*200)],myRank=inv.filter(v=>v>value(S.me)).length+1;
+  const inv=[value(S.me),...S.bots.map(b=>value(b)+(S.day-1)*500)],myRank=inv.filter(v=>v>value(S.me)).length+1;
   const nextIpo=S.apps.find(x=>S.day<x.ipo),hot=[...L].sort((p,q)=>chg(q)-chg(p))[0];
   const me2=S.apps.find(x=>x.self&&!x.delisted);
   const sl=[
@@ -1140,7 +1140,7 @@ function renderAll(path){
   // ranking tab
   const RK={up:[...L].sort((p,q)=>chg(q)-chg(p)),dn:[...L].sort((p,q)=>chg(p)-chg(q)),vol:[...L].sort((p,q)=>vol1(q)-vol1(p)),cap:[...L].sort((p,q)=>capOf(q)-capOf(p))};
   $('rList').innerHTML=RK[rk].map((x,i)=>row(x,`<span class="rk">${i+1}</span>`)).join('');bindRows($('rList'));
-  const inv=[{name:'あなた',v:tot,me:1},...S.bots.map(b=>({name:b.name,v:value(b)+(S.day-1)*200}))].sort((p,q)=>q.v-p.v);
+  const inv=[{name:'あなた',v:tot,me:1},...S.bots.map(b=>({name:b.name,v:value(b)+(S.day-1)*500}))].sort((p,q)=>q.v-p.v);
   $('rInv').innerHTML=inv.map((x,i)=>`<div class="row" style="${x.me?'background:#fff7e6':''}"><span class="rk">${i+1}</span><div class="nm"><b>${esc(x.name)}</b></div><div class="r"><b>${fmt(x.v)}</b></div></div>`).join('');
   // positions
   const P=Object.entries(S.me.pos);
@@ -1578,7 +1578,7 @@ function renderAcct(){$('acctState').textContent=S.linked?`${S.linked}で引き�
 document.querySelectorAll('[data-acct]').forEach(b=>b.onclick=()=>{S.linked=b.dataset.acct;save();renderAcct();toast(`${b.dataset.acct}で引き継げるようにしました（試作なので本当のログインはしていません）`)});
 function welcome(){openSheet(shd('ようこそアプリ株式市場へ')+`<div style="padding:4px 0 6px"><p style="font-size:20px;font-weight:800">登録なしでいつでもトレード</p>
   <p style="margin-top:8px;font-size:15px;line-height:1.6">伸びそうなアプリを買って応援！<br>勝ったお金で再投資！</p>
-  <ul class="f" style="margin-top:10px;padding-left:1.3em"><li>コインは無料</li><li>毎日200コインと、無料ガチャ1回</li></ul></div><button class="go" data-x>はじめる</button>`);bindSheet()}
+  <ul class="f" style="margin-top:10px;padding-left:1.3em"><li>コインは無料</li><li>毎日500コインと、無料ガチャ1回</li></ul></div><button class="go" data-x>はじめる</button>`);bindSheet()}
 const FIRST=(()=>{try{return !localStorage.getItem(KEY)}catch(e){return false}})();S=load();ensureSelf(S);S.apps.forEach(a=>{if(!a.rv){if(a.mine){a.q=3.6;a.rv={s:0,n:0};rvCalc(a)}else rvInit(a)}});save();initChart();renderAll();renderAcct();if(/[#&?]s=\d/.test(location.hash+location.search)){fromShare();renderAll()}else if(FIRST){save();setTimeout(welcome,500)}
 window.addEventListener('hashchange',()=>{if(/[#&]s=\d/.test(location.hash)){fromShare();renderAll()}});
 }
