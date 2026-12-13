@@ -320,7 +320,9 @@ b,h2,h3{color:#3e444b}
 .s1{background:#f5a524}.s1 .k{color:#d98a0b}
 .s2{background:#3fa9c9}.s2 .k{color:#2b8fb0}
 .s3{background:#ee6f7d}.s3 .k{color:#d9505f}
-.s4{background:#4cbf86}.s4 .k{color:#2f9e68}
+.s4{background:#4cbf86}
+.s7{background:#1c2733}.s7 .k{color:#e5605f}
+#acctSec.need{background:#fff8ee;box-shadow:inset 3px 0 0 #e5605f}.s4 .k{color:#2f9e68}
 .dots{display:flex;justify-content:center;gap:6px;padding:8px 0 4px}
 .dots i{width:6px;height:6px;border-radius:3px;background:#cfd8de;transition:.2s}
 .dots i.on{width:16px;background:var(--acc)}
@@ -824,7 +826,7 @@ b,h2,h3{color:#3e444b}
     </ul>
     <button class="btn" id="wipeBtn" style="margin-top:8px">この端末の記録をすべて消す</button> <span class="note" id="wipeMsg"></span>
   </section>
-  <section class="sec">
+  <section class="sec" id="acctSec">
     <div class="sh"><h2>記録の保存</h2><small id="acctState">ゲストで遊んでいます</small></div>
     <p class="note" id="acctNote" style="margin-bottom:6px">登録しなくても全部遊べます。機種変更や別の端末でも続けたいときだけ、保存してください。メールもパスワードも聞きません。</p>
     <button class="pkBtn" id="acctPk"></button>
@@ -1091,6 +1093,7 @@ const ART={
  bell:`<svg class="art" viewBox="0 0 100 100"><circle cx="50" cy="54" r="34" fill="#fff" opacity=".25"/><path d="M50 18c-14 0-22 11-22 24v14l-7 10h58l-7-10V42c0-13-8-24-22-24z" fill="#fff"/><circle cx="50" cy="74" r="7" fill="#ffd45c"/><path d="M78 22l6-6M84 34h8M22 22l-6-6M16 34H8" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`,
  cup:`<svg class="art" viewBox="0 0 100 100"><path d="M30 18h40v20a20 20 0 0 1-40 0z" fill="#ffd45c" stroke="#fff" stroke-width="3"/><path d="M30 24H18a12 12 0 0 0 14 16M70 24h12a12 12 0 0 1-14 16" fill="none" stroke="#fff" stroke-width="5"/><rect x="45" y="58" width="10" height="14" fill="#fff"/><rect x="32" y="72" width="36" height="10" rx="3" fill="#fff"/><path d="M50 26l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#fff"/></svg>`,
  rocket:`<svg class="art" viewBox="0 0 100 100"><path d="M50 10c14 10 18 30 14 48H36c-4-18 0-38 14-48z" fill="#fff"/><circle cx="50" cy="36" r="7" fill="#3fa9c9"/><path d="M36 50l-12 14 14-2M64 50l12 14-14-2" fill="#ffd45c"/><path d="M42 62q8 22 16 0" fill="#ffb03a"/></svg>`};
+ART.shield=`<svg class="art" viewBox="0 0 100 100"><path d="M50 12l30 11v22c0 20-13 34-30 42C33 79 20 65 20 45V23z" fill="#fff"/><path d="M50 22l20 7v16c0 14-9 24-20 30-11-6-20-16-20-30V29z" fill="#e5605f"/><path d="M39 48l8 8 15-16" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 let banI=0,banT=null;
 function renderBanner(){const L=live(),toK=7-S.day%7||7;
   const inv=[value(S.me),...S.bots.map(b=>value(b)+(S.day-1)*500)],myRank=inv.filter(v=>v>value(S.me)).length+1;
@@ -1105,11 +1108,12 @@ function renderBanner(){const L=live(),toK=7-S.day%7||7;
   const sx=$('ban').scrollLeft;
   const s4=sl.pop();if(me2&&S.day-me2.ipo<=14)sl.unshift(['s6','話題の新規上場','<span class="big nm">アプリ株式市場</span>',`このアプリ自身が上場　${fmt(last(me2),1)}（${pct(chg(me2))}）`,'rocket','self']);
   sl.unshift(s4);
+  if(!acctOf()){const hl=heldList(),v=hl.reduce((t,o)=>t+o.h.q*last(o.a),0);sl.splice(1,0,['s7','記録の保存','<span class="big">まだ未保存</span>',hl.length?`${hl.length}銘柄・${fmt(v)}コインを守る　保存で+${SAVE_BONUS}`:`Face IDで1タップ　保存で+${SAVE_BONUS}コイン`,'shield','save'])}
   $('ban').innerHTML=sl.map(s=>`<button class="slide ${s[0]}" data-to="${s[5]}"><span class="rays"></span><span class="k">${s[1]}</span>${s[2]}<span class="s">${s[3]}</span>${ART[s[4]]}</button>`).join('');
   $('ban').scrollLeft=sx;
   $('dots').innerHTML=sl.map((_,i)=>`<i class="${i===banI?'on':''}"></i>`).join('');
   $('ban').querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{const g=b.dataset.to;
-    if(g==='gacha')openGacha();else if(g==='news')show('news');else if(g==='rank')show('rank');else if(g==='me')show('me');else if(g==='hot')pick(hot.id);else if(g==='self'){pick(me2.id);setTimeout(()=>detail(S.apps[me2.id]),350)}else document.querySelector('[data-go=ipo]').click()});
+    if(g==='gacha')openGacha();else if(g==='news')show('news');else if(g==='rank')show('rank');else if(g==='me')show('me');else if(g==='save'){show('me');setTimeout(()=>{const v=$('v-me');window.scrollTo({top:0});v.scrollTop=0},30)}else if(g==='hot')pick(hot.id);else if(g==='self'){pick(me2.id);setTimeout(()=>detail(S.apps[me2.id]),350)}else document.querySelector('[data-go=ipo]').click()});
   if(!banT)banT=setInterval(()=>{const B=$('ban');if(!B||!B.children.length||document.hidden)return;banI=(banI+1)%B.children.length;B.scrollTo({left:B.children[banI].offsetLeft-14,behavior:'smooth'})},4500)}
 
 function renderTape(){const L=live();const tp=L.map(x=>`<span class="tk" data-id="${x.id}"><b>${esc(x.name)}</b><i class="num">${fmt(last(x),1)}</i><em class="${cls(chg(x))}">${chg(x)>=0?'▲':'▼'}${(Math.abs(chg(x))*100).toFixed(1)}%</em></span>`).join('');
@@ -1607,8 +1611,11 @@ const IOS=/iPhone|iPad|Macintosh/.test(navigator.userAgent),PK_L=IOS?'Face IDで
 const FID='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2M9 9v1.5M15 9v1.5M12 9v4.5h-1M9 16.5c1.8 1.4 4.2 1.4 6 0"/></svg>';
 const acctOf=()=>S.acct||(S.linked?{k:S.linked}:null);
 function heldList(){return Object.entries(S.me.pos||{}).map(([id,h])=>({a:S.apps.find(x=>String(x.id)===String(id)),h})).filter(o=>o.a&&o.h&&o.h.q>0)}
+function placeAcct(ac){const V=$('v-me'),A=$('acctSec');if(!V||!A)return;A.classList.toggle('need',!ac);
+ if(!ac){if(V.firstElementChild!==A){A.style.marginTop='0';V.insertBefore(A,V.firstElementChild);const n=A.nextElementSibling;if(n)n.style.marginTop=''}}
+ else{const pv=$('privSec');if(pv&&pv.nextElementSibling!==A){A.style.marginTop='';if(V.firstElementChild===A){const n=A.nextElementSibling;if(n)n.style.marginTop='0'}pv.after(A)}}}
 function renderAcct(){const ac=acctOf(),hl=heldList(),v=hl.reduce((t,o)=>t+o.h.q*last(o.a),0);
- $('acctState').textContent=ac?`${ac.k}で保存済み`:'ゲスト（この端末だけ）';
+ placeAcct(ac);$('acctState').textContent=ac?`${ac.k}で保存済み`:'ゲスト（この端末だけ）';
  $('acctNote').innerHTML=ac?'機種変更しても、同じ方法でログインすれば続きから遊べます。':`いまの記録（${hl.length}銘柄・評価額 <b>${fmt(v)}</b>コイン）はこの端末の中だけにあります。保存すると機種変更しても続きから遊べて、<b>+${SAVE_BONUS}コイン</b>もらえます。メールもパスワードも聞きません。`;
  const b=$('acctPk');b.innerHTML=ac?'保存済み':FID+PK_L;b.disabled=!!ac;b.style.opacity=ac?.4:1;
  document.querySelectorAll('[data-acct]').forEach(x=>x.disabled=!!ac)}
