@@ -1004,7 +1004,7 @@ function stepApp(a,day,quiet){
   else if(r<.11){a.growth+=.08;ev=.1;say(`【急騰】${a.name} がSNSで話題に。ダウンロード急増`)}
   else if(r<.13){addRv(a,1);addRv(a,2);ev=-.06;say(`【悪材料】${a.name} にバグ報告のレビューが増えています（★${a.rating.toFixed(1)}）`)}
   if(day-a.lastUpd>25&&Math.random()<.1){a.upd=Math.max(0,a.upd-1);ev-=.04;say(`【悪材料】${a.name} は1か月近く更新がありません`)}
-  const p=last(a);let ch=.1*(fair(a)-p)/p+a.flow+rnd(-.035,.035)+ev;ch=Math.max(-.2,Math.min(.2,ch));
+  if(ev)a.ev={d:day,v:ev};const p=last(a);let ch=.1*(fair(a)-p)/p+a.flow+rnd(-.035,.035)+ev;ch=Math.max(-.2,Math.min(.2,ch));
   if(ch>=.2)say(`【ストップ高】${a.name} が値幅の上限まで上がりました`);if(ch<=-.2)say(`【ストップ安】${a.name} が値幅の下限まで下がりました`);
   const vol=rnd(60,180)*(1+Math.max(0,a.growth)*4)*(1+Math.abs(ev)*8)+a.vol;
   const path=makeBar(a,day,ch,vol);a.flow=0;a.vol=0;return path}
@@ -1014,7 +1014,7 @@ function fresh(){
   st.apps=SEED.map((a,i)=>mkApp(a,i,-60));
   for(let d=-60;d<=0;d++)st.apps.forEach(a=>{a.lastUpd=d;stepApp(a,d,true)});
   st.apps.filter(a=>a.name!=='アンタ').slice(-2).forEach(a=>{a.proxy=true;a.verified=false;a.devX=a.ex?a.ex[0].split('（')[0]:'@dev'});
-  st.bots=BOTN.map((n,i)=>({name:n,cash:10000,pos:{},style:['value','momo','rand','value','hold','momo','ipo','value','hold','momo'][i]}));
+  st.bots=mkBots(BOT_N,st);
   if(typeof ensureSelf==='function')ensureSelf(st);return st}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.apps)return s}catch(e){}return fresh()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -1037,12 +1037,59 @@ function delistCheck(){for(const a of live()){if(S.day===a.ipo)continue;a.lowDay
  // 枠が空いたら順番待ちを上場させる（ユーザーのアプリが先）
  for(const a of S.apps.filter(x=>x.waiting)){if(listedN()>=LIST_MAX)break;a.waiting=false;a.ipo=S.day+1;news(`【上場予定】枠が空いたので ${a.name}（${a.univ}）が明日上場します`)}}
 function holders(a){let n=0;for(const b of S.bots)if(b.pos[a.id])n++;if(S.me.pos[a.id])n++;return n+Math.round(a.reviews/12)}
-function botsAct(){for(const b of S.bots){const L=live(),a=L[Math.floor(Math.random()*L.length)];if(!a)continue;
-  const B=a.bars,mom=B.length>3?last(a)/B[B.length-4].c-1:0,val=fair(a)/last(a)-1;let w=0;
-  if(b.style==='value')w=val>.1?1:val<-.15?-1:0;else if(b.style==='momo')w=mom>.05?1:mom<-.05?-1:0;
-  else if(b.style==='ipo')w=S.day-a.ipo<=2?1:Math.random()<.2?-1:0;else if(b.style==='hold')w=Math.random()<.3?1:0;else w=Math.random()<.5?1:-1;
-  if(w>0){const q=Math.floor(Math.min(b.cash*.25,3000)/last(a));if(q>0)trade(b,a,q)}
-  if(w<0&&b.pos[a.id])trade(b,a,-Math.ceil(b.pos[a.id].q/2))}}
+/* ---------- AI投資家（ボット）100人：大衆っぽい売買 ---------- */
+const BOT_N=100,BIMP=.2;
+const BTYPE={momo:['流行追い',22],news:['ニュース派',12],value:['割安狙い',12],contra:['逆張り',8],hold:['ガチホ',12],ipo:['新規上場好き',8],fan:['推し活',10],noise:['気まぐれ',16]};
+const BNM=['ゆうと','さくら','ケン','ミナ','ハル','リコ','そら','あおい','れん','ひなた','こはる','たくみ','ゆい','かい','めい','しゅん','りん','だいち','もも','そうた','なぎ','いつき','ちひろ','けいた','ゆず','あさひ','みお','りく','ほのか','こうき','つむぎ','はると','しおり','ゆうま','あかり','そうま','かのん','るい','まひろ','とわ'];
+const BDS={momo:['波乗り','早耳','バズ追い','トレンド'],news:['速報','情報通','ニュース'],value:['割安','堅実','目利き'],contra:['逆張り','あまのじゃく'],hold:['ガチホ','長期','握力'],ipo:['初値','IPO','新規'],fan:['推し','応援','箱推し'],noise:['気分屋','ふらっと','なんとなく']};
+const BOLD=['株の神ゆうと','インデックス太郎','早耳さくら','逆張りケン','長期のミナ','モメンタム鈴木','初期株主ハル','値ごろ感のリコ','ガチホ田中','テンバガー狙いの空'];
+const pickOne=A=>A[Math.floor(Math.random()*A.length)];
+function pickW(A,f){if(!A.length)return null;let t=0;const w=A.map(x=>{const v=Math.max(.01,f(x));t+=v;return v});let r=Math.random()*t;for(let i=0;i<A.length;i++){r-=w[i];if(r<=0)return A[i]}return A[A.length-1]}
+function mkBot(i,st,used){const ks=Object.keys(BTYPE),style=pickW(ks,k=>BTYPE[k][1]);let name,k=0;
+ do{name=pickOne(BDS[style])+(Math.random()<.5?'の':'')+pickOne(BNM)+(k>3?k:'');k++}while(used.has(name));used.add(name);
+ const whale=Math.random()<.04,us=[...new Set(st.apps.map(a=>a.univ))],univ=pickOne(us);
+ return{name,style,ai:1,cash:whale?rnd(18000,25000)|0:rnd(4000,12000)|0,pos:{},act:rnd(.25,.8),risk:rnd(.06,.22)*(whale?.6:1),tp:rnd(.1,.35),sl:rnd(-.4,-.15),univ,whale,fav:[]}}
+function mkBots(n,st){const used=new Set();return Array.from({length:n},(_,i)=>mkBot(i,st,used))}
+function upgradeBots(st){if(st.bots.length>=BOT_N&&st.bots[0].act)return;const used=new Set(st.bots.map(b=>b.name)),bonus=(st.day-1)*500;
+ st.bots.forEach((b,i)=>{if(b.act)return;const nb=mkBot(i,st,new Set());Object.assign(b,{ai:1,style:b.style==='rand'?'noise':b.style,act:nb.act,risk:nb.risk,tp:nb.tp,sl:nb.sl,univ:nb.univ,fav:[]});b.cash+=bonus});
+ while(st.bots.length<BOT_N){const b=mkBot(st.bots.length,st,used);b.cash+=Math.round(bonus*.5);st.bots.push(b)}}
+function botsAct(){const L=live();if(!L.length)return;
+ const mood=L.reduce((t,a)=>t+chg(a),0)/L.length;S.mood=mood;
+ const hot=[...L].sort((p,q)=>chg(q)-chg(p)).slice(0,5),cold=[...L].sort((p,q)=>chg(p)-chg(q)).slice(0,5),loud=[...L].sort((p,q)=>vol1(q)-vol1(p)).slice(0,5);
+ const newsy=L.filter(a=>a.ev&&a.ev.d>=S.day-1),good=newsy.filter(a=>a.ev.v>0),fresh=L.filter(a=>S.day-a.ipo<=3);
+ const hc={};for(const b of S.bots)for(const id in b.pos)hc[id]=(hc[id]||0)+1;const pop=a=>1+(hc[a.id]||0)*.6;
+ const herd=S.herd!=null?L.find(a=>a.id===S.herd):null,buys={};let big=0;
+ for(const b of S.bots){b.cash+=500;
+  if(Math.random()>Math.min(.95,b.act*(1+mood*6)))continue;
+  // 売り：利確・狼狽売り・タイプ別
+  for(const id in b.pos){const a=S.apps[id];if(!a||a.delisted||S.day<a.ipo||!a.bars.length)continue;const h=b.pos[id],r=last(a)/(h.c/h.q)-1;let sell=0;
+   if(r>b.tp&&Math.random()<(b.style==='hold'||b.style==='fan'?.08:.5))sell=Math.ceil(h.q*(b.style==='hold'?.3:.6));
+   else if(r<b.sl&&Math.random()<(mood<-.02?.6:.2))sell=h.q;
+   else if(b.style==='momo'&&chg(a)<-.05&&Math.random()<.5)sell=Math.ceil(h.q/2);
+   else if(b.style==='news'&&a.ev&&a.ev.d>=S.day-1&&a.ev.v<0)sell=h.q;
+   else if(b.style==='contra'&&r>.15)sell=h.q;
+   else if(b.style==='noise'&&Math.random()<.12)sell=Math.ceil(h.q/2);
+   if(sell>0)trade(b,a,-Math.min(sell,h.q),BIMP)}
+  // 買い：目に入った銘柄から（注目・人気に寄る）
+  let a=null;
+  if(herd&&Math.random()<.18)a=herd;
+  else switch(b.style){
+   case'momo':a=pickW(Math.random()<.7?hot:loud,x=>pop(x)*(1+Math.max(0,chg(x))*10));break;
+   case'news':a=good.length?pickW(good,pop):(Math.random()<.3?pickW(loud,pop):null);break;
+   case'value':{const c=Array.from({length:5},()=>pickOne(L));a=c.sort((p,q)=>fair(q)/last(q)-fair(p)/last(p))[0];if(fair(a)<last(a)*1.05)a=null;break}
+   case'contra':a=pickW(cold,x=>1+Math.max(0,-chg(x))*10);break;
+   case'hold':a=pickW(L.filter(x=>x.rating>=3.3),x=>pop(x)*x.rating);if(a&&b.pos[a.id]&&Math.random()<.5)a=null;break;
+   case'ipo':a=fresh.length?pickW(fresh,pop):null;break;
+   case'fan':{b.fav=(b.fav||[]).filter(id=>L.some(x=>x.id===id));if(b.fav.length<2){const c=pickW(L.filter(x=>x.univ===b.univ).concat(L),pop);if(c&&!b.fav.includes(c.id))b.fav.push(c.id)}const id=pickOne(b.fav);a=L.find(x=>x.id===id);break}
+   default:a=Math.random()<.5?pickW(L,pop):pickOne(L)}
+  if(!a||!a.bars.length)continue;
+  const budget=b.cash*b.risk*(1+Math.max(-.6,Math.min(1,mood*5))),q=Math.floor(budget/last(a));
+  if(q>0&&!trade(b,a,q,BIMP)){buys[a.id]=(buys[a.id]||0)+1;if(q*last(a)>=5000&&big<1&&Math.random()<.5){big++;news(`【大口買い】AI投資家「${b.name}」が ${a.name} を ${fmt(q)}株 買いました`)}}}
+ // 群れ：きょう一番買われた銘柄は明日も買われやすい
+ let top=null,tn=0;for(const id in buys)if(buys[id]>tn){tn=buys[id];top=+id}S.herd=tn>=4?top:null;
+ if(S.herd!=null&&tn>=12&&S.herdNews!==S.herd&&S.day-(S.herdDay||-9)>=3){S.herdNews=S.herd;S.herdDay=S.day;const a=S.apps[S.herd];news(`【人気集中】${a.name} にAI投資家の買いが集中（${tn}人）`)}
+ // 株主数の節目
+ for(const a of L){const n=(hc[a.id]||0);a.hm=a.hm||0;for(const m of [10,25,50])if(n>=m&&a.hm<m){a.hm=m;news(`【株主${m}人突破】${a.name} の株主が${m}人を超えました`)}}}
 function value(w){let v=w.cash;for(const id in w.pos)v+=w.pos[id].q*last(S.apps[id]);return v}
 function nextDay(animate){
   S.day++;S.me.cash+=500;botsAct();
@@ -1117,7 +1164,7 @@ const ART={
 ART.shield=`<svg class="art" viewBox="0 0 100 100"><path d="M50 12l30 11v22c0 20-13 34-30 42C33 79 20 65 20 45V23z" fill="#fff"/><path d="M50 22l20 7v16c0 14-9 24-20 30-11-6-20-16-20-30V29z" fill="#e5605f"/><path d="M39 48l8 8 15-16" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 let banI=0,banT=null;
 function renderBanner(){const L=live(),toK=7-S.day%7||7;
-  const inv=[value(S.me),...S.bots.map(b=>value(b)+(S.day-1)*500)],myRank=inv.filter(v=>v>value(S.me)).length+1;
+  const inv=[value(S.me),...S.bots.map(b=>value(b))],myRank=inv.filter(v=>v>value(S.me)).length+1;
   const nextIpo=S.apps.find(x=>S.day<x.ipo),hot=[...L].sort((p,q)=>chg(q)-chg(p))[0];
   const me2=S.apps.find(x=>x.self&&!x.delisted);
   const sl=[
@@ -1193,8 +1240,8 @@ function renderAll(path){try{renderAcct()}catch(e){}
   // ranking tab
   const RK={up:[...L].sort((p,q)=>chg(q)-chg(p)),dn:[...L].sort((p,q)=>chg(p)-chg(q)),vol:[...L].sort((p,q)=>vol1(q)-vol1(p)),cap:[...L].sort((p,q)=>capOf(q)-capOf(p))};
   $('rList').innerHTML=RK[rk].map((x,i)=>row(x,`<span class="rk">${i+1}</span>`)).join('');bindRows($('rList'));
-  const inv=[{name:'あなた',v:tot,me:1},...S.bots.map(b=>({name:b.name,v:value(b)+(S.day-1)*500}))].sort((p,q)=>q.v-p.v);
-  $('rInv').innerHTML=inv.map((x,i)=>`<div class="row" style="${x.me?'background:#fff7e6':''}"><span class="rk">${i+1}</span><div class="nm"><b>${esc(x.name)}</b></div><div class="r"><b>${fmt(x.v)}</b></div></div>`).join('');
+  const inv=[{name:'あなた',v:tot,me:1},...S.bots.map(b=>({name:b.name,v:value(b),st:BTYPE[b.style]?BTYPE[b.style][0]:'',wh:b.whale}))].sort((p,q)=>q.v-p.v);const myI=inv.findIndex(x=>x.me);
+  $('rInv').innerHTML=`<p class="note" style="padding:6px 0">あなた＋AI投資家${S.bots.length}人。人が増えるまで、性格の違うAI投資家（ボット）が一緒に売買しています。</p>`+inv.map((x,i)=>(i<30||x.me)?`${(x.me&&i>=30)?'<div class="row" style="justify-content:center;color:var(--sub)">…</div>':''}<div class="row" style="${x.me?'background:#fff7e6':''}"><span class="rk">${i+1}</span><div class="nm"><b>${esc(x.name)}</b>${x.me?'':`<small style="display:block;font-size:11px;color:var(--sub)"><span style="display:inline-block;font-size:10px;font-weight:800;color:#fff;background:#8a94a3;border-radius:4px;padding:0 4px;margin-right:4px">AI</span>${esc(x.st)}${x.wh?'・大口':''}</small>`}</div><div class="r"><b>${fmt(x.v)}</b></div></div>`:'').join('');
   // positions
   const P=Object.entries(S.me.pos);
   $('posSum').textContent=`現金 ${fmt(S.me.cash)}コイン`;
@@ -1689,7 +1736,7 @@ function fromInvite(){const m=(location.hash||'').match(/[#&]inv=([A-Za-z0-9_-]+
   setTimeout(()=>{const f=$('listForm');f.scrollIntoView({block:'start'});['lName','lDesc','lPride'].forEach(i=>$(i)&&$(i).classList.add('invHi'));setTimeout(()=>document.querySelectorAll('.invHi').forEach(e=>e.classList.remove('invHi')),4000)},80);
   toast('アプリの紹介は、作ったあなたの言葉でどうぞ')};
  return true}
-const FIRST=(()=>{try{return !localStorage.getItem(KEY)}catch(e){return false}})();S=load();ensureSelf(S);S.apps.forEach(a=>{if(!a.rv){if(a.mine){a.q=3.6;a.rv={s:0,n:0};rvCalc(a)}else rvInit(a)}});save();initChart();renderAll();renderAcct();if(/[#&]inv=/.test(location.hash)){fromInvite()}else if(/[#&?]s=\d/.test(location.hash+location.search)){fromShare();renderAll()}else if(FIRST){save();setTimeout(welcome,500)}
+const FIRST=(()=>{try{return !localStorage.getItem(KEY)}catch(e){return false}})();S=load();ensureSelf(S);upgradeBots(S);S.apps.forEach(a=>{if(!a.rv){if(a.mine){a.q=3.6;a.rv={s:0,n:0};rvCalc(a)}else rvInit(a)}});save();initChart();renderAll();renderAcct();if(/[#&]inv=/.test(location.hash)){fromInvite()}else if(/[#&?]s=\d/.test(location.hash+location.search)){fromShare();renderAll()}else if(FIRST){save();setTimeout(welcome,500)}
 window.addEventListener('hashchange',()=>{if(/[#&]inv=/.test(location.hash)){fromInvite();return}if(/[#&]s=\d/.test(location.hash)){fromShare();renderAll()}});
 }
 </script>
