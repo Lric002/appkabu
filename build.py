@@ -11,8 +11,10 @@ def rep(a,b,cnt=1):
     s=s.replace(a,b)
 # 1) タイトルとOGP
 t0=s.index('<title>');t1=s.index('</title>',t0)+8;s=s[:t0]+head+s[t1:]
-s=re.sub(r"const PUB='[^']*'","const PUB='https://lric002.github.io/appkabu/'",s,count=1)
+s=re.sub(r"const PUB='[^']*'","const PUB='https://appkabu.vercel.app/'",s,count=1)
 # サーバーと同期する
+# 旧リンク（GitHub Pages）から来た人は本番（Vercel）へ
+s=s.replace("<head>","<head><script>if(location.hostname.endsWith('github.io'))location.replace('https://appkabu.vercel.app/'+location.search+location.hash)</script>",1)
 rep("const API=null;","const API=location.hostname.endsWith('github.io')?null:'/api';")
 # 2) セキュリティ：CSP を厳しく、フレーム埋め込み禁止
 csp=("default-src 'none'; script-src 'self' 'unsafe-inline' https://itunes.apple.com; style-src 'self' 'unsafe-inline'; "

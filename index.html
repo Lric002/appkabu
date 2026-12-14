@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.style.display="none"}}</script>
+<script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.style.display="none"}}</script><script>if(location.hostname.endsWith('github.io'))location.replace('https://appkabu.vercel.app/'+location.search+location.hash)</script>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://itunes.apple.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'self' data: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
@@ -12,12 +12,12 @@
 <meta property="og:site_name" content="アプリ株式市場">
 <meta property="og:title" content="アプリ株式市場｜学生アプリに株価がつく">
 <meta property="og:description" content="無料コインで目利き勝負。作った人は無料で上場（先着100社）。">
-<meta property="og:image" content="https://lric002.github.io/appkabu/og.png">
-<meta property="og:url" content="https://lric002.github.io/appkabu/">
+<meta property="og:image" content="https://appkabu.vercel.app/og.png">
+<meta property="og:url" content="https://appkabu.vercel.app/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="アプリ株式市場｜学生アプリに株価がつく">
 <meta name="twitter:description" content="無料コインで目利き勝負。作った人は無料で上場（先着100社）。">
-<meta name="twitter:image" content="https://lric002.github.io/appkabu/og.png">
+<meta name="twitter:image" content="https://appkabu.vercel.app/og.png">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <style>
 :root{--f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;--bg:#ffffff;--card:#fff;--ink:#3e444b;--sub:#7b828a;--mute:#a3a9b0;--line:#eef0f2;--up:#e5585b;--dn:#45a6cc;--upbg:#fdeceb;--dnbg:#e6f4fa;--acc:#3fa9c9;--red:#e5585b;--gold:#e9a825;--soft:#f4f6f8;--pink:#f08c97;--yel:#f6c445;--grn:#5cc58f;--pur:#9a7ee0}
@@ -1844,7 +1844,7 @@ function ensureSelf(st){if(st.apps.some(a=>a.name===SELF[0]))return;const prev=S
  st.news.unshift({day:st.day,t:'【新規上場】アプリ株式市場が、アプリ株式市場に上場しました',id:a.id});S=prev}
 /* ---------- 参入障壁を下げる ---------- */
 function feeNow(){return(S.inv||S.apps.length<LIST_MAX)?0:LIST_FEE}
-const PUB='https://lric002.github.io/appkabu/';
+const PUB='https://appkabu.vercel.app/';
 function baseURL(){const h=location.href.split('#')[0];return /^https:\/\//.test(h)&&!/usercontent|sandbox|blob:/.test(h)?h:PUB}
 function guessFromURL(u){let x;try{x=new URL(u)}catch(e){return null}
   if(/apps\.apple\.com$/.test(x.hostname)){const m=x.pathname.match(/\/app\/([^/]+)\/id(\d+)/);return{plat:'ios',id:m?m[2]:null,name:m?decodeURIComponent(m[1]).replace(/-/g,' ').slice(0,20):''}}
