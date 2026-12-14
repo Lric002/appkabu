@@ -1235,7 +1235,7 @@ function renderBanner(){const L=live(),toK=7-S.day%7||7;
   const nextIpo=S.apps.find(x=>S.day<x.ipo),hot=[...L].sort((p,q)=>chg(q)-chg(p))[0];
   const me2=S.apps.find(x=>x.self&&!x.delisted);
   const sl=[
-   ['s5','毎日ガチャ',canFree()?'<span class="big">無料1回</span>':'<span class="big nm">また明日</span>',canFree()?'株が1〜5株もらえる。神レアは5株':`コインでもあと${Math.max(0,GMAX-gs().paid)}回回せます`,'gacha','gacha'],
+   EVT()?['s5','1時間限定',`<span class="big">引き放題</span>`,`ガチャ無料・回数無制限　あと${evtMin()}分`,'gacha','gacha']:['s5','毎日ガチャ',canFree()?'<span class="big">無料1回</span>':'<span class="big nm">また明日</span>',canFree()?'株が1〜5株もらえる。神レアは5株':`コインでもあと${Math.max(0,GMAX-gs().paid)}回回せます`,'gacha','gacha'],
    ['s1','今週の決算',toK===7?'<span class="big">本日発表</span>':`<span class="big">あと${toK}<small>日</small></span>`,'星・伸び・更新が株価に反映されます','cal','news'],
    nextIpo?['s2','上場予定',`<span class="big nm">${esc(nextIpo.name)}</span>`,`${esc(nextIpo.univ)}・${nextIpo.ipo}日目に上場`,'bell','ipo']:['s2','きょうの値上がり1位',`<span class="big nm">${esc(hot.name)}</span>`,`${pct(chg(hot))}　${esc(hot.univ)}`,'bell','hot'],
    ['s3','目利きランキング',`<span class="big">${myRank}<small>位</small> <small>/ ${inv.length}人</small></span>`,'ほかの投資家と総資産で勝負','cup','rank'],
@@ -1415,7 +1415,8 @@ $('copyPf').onclick=async()=>{const n=Object.keys(S.me.pos).map(id=>S.apps[id].n
 const GR={N:{w:58,q:1,n:'ノーマル'},R:{w:28,q:2,n:'レア'},SR:{w:11,q:3,n:'激レア'},UR:{w:3,q:5,n:'神レア'}},GCOST=300,GMAX=5,RK=['N','R','SR','UR'];
 let gBusy=false,gFast=false,gMuted=false,AC=null;
 const gs=()=>{S.ga=S.ga||{freeDay:-1,paidDay:-1,paid:0,log:[]};if(S.ga.paidDay!==S.day){S.ga.paidDay=S.day;S.ga.paid=0}return S.ga};
-const GOD=()=>{try{return localStorage.getItem('as_gacha_unlim')==='1'}catch(e){return false}};
+const FEVER_UNTIL=Date.parse('2026-12-14T08:47:00Z'),EVT=()=>Date.now()<FEVER_UNTIL,evtMin=()=>Math.max(0,Math.ceil((FEVER_UNTIL-Date.now())/60000));
+const GOD=()=>{if(EVT())return true;try{return localStorage.getItem('as_gacha_unlim')==='1'}catch(e){return false}};
 const canFree=()=>GOD()||gs().freeDay!==S.day;
 const sleep=ms=>new Promise(r=>setTimeout(r,gFast?Math.min(ms,40):ms));
 // 音（Web Audioで合成。音声ファイルなし）
@@ -1552,7 +1553,7 @@ function pickStock(r){const L=live().filter(x=>x.id!==S.myApp).sort((p,q)=>last(
  if(r==='UR')return L[0];if(r==='SR')return rnd(1,Math.min(4,n));if(r==='R')return rnd(Math.min(4,n-1),Math.max(h,5));return rnd(h,n)}
 function rollR(){if(window.__gforce){const k=window.__gforce;window.__gforce=null;return k}let x=Math.random()*100;for(const k of RK){x-=GR[k].w;if(x<0)return k}return'N'}
 function resetStage(){[0,1,2].forEach(stopRoll);syms=live();[0,1,2].forEach(i=>{const el=$('r'+i);el.className='reel';el.innerHTML=symHTML(rollStar())});$('gBoard').classList.remove('hot');document.querySelector('.reels').className='reels';$('gx').classList.remove('rush');setHold('w');mas('');lines('');$('gPush').hidden=true;document.querySelectorAll('#gx .win-t,#gx .g3').forEach(e=>e.remove());$('gx').classList.remove('zone','zone-rb','frz')}
-function openGacha(){$('gGod').hidden=!GOD();$('gx').classList.add('on');$('gRes').classList.remove('on');$('gCtl').style.display='';$('gMsg').textContent='';gFast=false;resetStage();gInfo()}
+function openGacha(){$('gGod').hidden=!GOD();$('gGod').textContent=EVT()?`引き放題 あと${evtMin()}分`:'無制限';$('gx').classList.add('on');$('gRes').classList.remove('on');$('gCtl').style.display='';$('gMsg').textContent='';gFast=false;resetStage();gInfo()}
 function closeGacha(){if(gBusy)return;[0,1,2].forEach(stopRoll);$('gx').classList.remove('on');renderAll()}
 function waitPush(ms){return new Promise(res=>{const b=$('gPush');b.hidden=false;let done=false,n=0;const fin=()=>{if(done)return;done=true;b.hidden=true;res()};b.onclick=()=>{n++;SND.pop();buzz(30);fx('gx','quake',300);if(n>=3)fin()};setTimeout(fin,gFast?50:ms)})}
 /* ---------- 演出 v3（パチンコ演出の型.md より） ---------- */
