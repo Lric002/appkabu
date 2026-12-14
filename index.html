@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.style.display="none"}}</script>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; img-src 'self' data: blob:; font-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://itunes.apple.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'self' data: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>アプリ株式市場｜学生アプリに株価がつく</title>
@@ -893,7 +894,7 @@ tl-x.in-drop{animation:tldrop .5s cubic-bezier(.3,1.6,.5,1) both}
     <div class="sh"><h2>新規上場・上場予定</h2></div>
     <div id="ipoList"></div>
   </section>
-  <p class="note" style="padding:16px">※試作です。アプリ・数字・人物はすべて架空。コインは無料でもらえるだけで、買えない・換金できない・人に渡せません。</p>
+  <p class="note" style="padding:16px">※見本のアプリと数字をふくみます。コインは無料でもらえるだけで、買えない・換金できない・人に渡せません。</p>
 </section>
 
 <section class="view" id="v-rank">
@@ -930,7 +931,7 @@ tl-x.in-drop{animation:tldrop .5s cubic-bezier(.3,1.6,.5,1) both}
       <label for="lDesc">何のアプリ？（ひとこと）</label><input id="lDesc" maxlength="40" placeholder="例：友だちと時間割を見せ合う">
       <label for="lIc">アイコン（任意）</label><div class="icpick"><span class="ic" id="lIcPrev" style="width:56px;height:56px;font-size:22px;background:#c99a2e">?</span><div><label class="btn icbtn" for="lIc">写真・ファイルから選ぶ</label><input id="lIc" type="file" accept="image/*" hidden><small>カメラロールやファイルから。正方形に切り取ります</small></div></div>
       <label for="lOg">リンクの画像（任意）</label><div class="ogpick"><div class="lhd sm" id="lOgPrev"><span>LINEやXでリンクを貼ったときに出る横長の画像。<br>アプリ紹介のいちばん上に大きく出ます</span></div><label class="btn icbtn" for="lOg">写真・ファイルから選ぶ</label><input id="lOg" type="file" accept="image/*" hidden></div>
-      <p class="note">本番では、貼ったURLから自動で読み込みます（試作では手動）。</p>
+      <p class="note">URLから自動で入らないときは、ここで選んでください。</p>
       <p class="note">星は最初 ★3.0 から。遊んだ人のレビューで決まります（自己申告はありません）。</p>
       <details class="opt"><summary>アプリ紹介（任意・あと3問）</summary>
         <label for="lPride">いちばんこだわったところは？</label><input id="lPride" maxlength="40" placeholder="例：3タップで時間割を共有できる">
@@ -1429,7 +1430,7 @@ function detail(a){const ex=a.ex||['—',1,'—','—',['—'],''],B=a.bars,b=a.
    <button class="go" id="dBuy" style="margin-top:8px">この銘柄を買う</button>
    <button class="pri" id="dShare" style="background:#fff;color:var(--ink);border:1px solid #d6d9de;margin-top:8px">この銘柄をシェア（見た人は1株もらえる）</button>
    ${a.proxy&&!a.verified?'<button class="pri" id="dClaim" style="background:#fff;color:var(--ink);border:1px dashed #b9c0c7;margin-top:8px">これは自分のアプリです（オーナーコードを入れる）</button>':''}${adminBox(a)}</div>`);bindAdmin(a);
-  bindSheet();bindPlay($('sheetBody'));if($('dStore'))$('dStore').onclick=()=>{a.opens++;save();if(a.url&&/^https:\/\//.test(a.url)){window.open(a.url,'_blank','noopener,noreferrer');return}toast((a.plat==='web'?'本番ではWebアプリが開きます':'本番ではApp Storeが開きます')+'（試作）')};$('dBuy').onclick=()=>buy(a,1);$('sheetBody').querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const n=+b.dataset.rv;S.myRv=S.myRv||{};if(S.myRv[a.id]||a.id===S.myApp)return;S.myRv[a.id]=n;addRv(a,n);save();toast(`★${n}をつけました（いまの評価 ★${a.rating.toFixed(1)}）`);detail(a);renderAll()});$('dShare').onclick=()=>shareStock(a);if($('dClaim'))$('dClaim').onclick=()=>claimSheet(a)}
+  bindSheet();bindPlay($('sheetBody'));if($('dStore'))$('dStore').onclick=()=>{a.opens++;save();if(a.url&&/^https:\/\//.test(a.url)){window.open(a.url,'_blank','noopener,noreferrer');return}toast('見本のアプリなので開けません')};$('dBuy').onclick=()=>buy(a,1);$('sheetBody').querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const n=+b.dataset.rv;S.myRv=S.myRv||{};if(S.myRv[a.id]||a.id===S.myApp)return;S.myRv[a.id]=n;addRv(a,n);save();toast(`★${n}をつけました（いまの評価 ★${a.rating.toFixed(1)}）`);detail(a);renderAll()});$('dShare').onclick=()=>shareStock(a);if($('dClaim'))$('dClaim').onclick=()=>claimSheet(a)}
 
 function buy(a,sd){side=sd;const h=S.me.pos[a.id],mine=a.id===S.myApp;
   const mb=maxBuy(a),def=sd>0?Math.max(1,Math.min(10,mb)):(h?h.q:1);
@@ -1456,7 +1457,7 @@ function renderDev(){$('listInfo').innerHTML=`<b>上場のルール</b><br>・�
   const a=S.apps[S.myApp],ok=S.day>=a.ipo,ip=invProfit();if(a.waiting||a.delisted){box.innerHTML=`<div class="sh" style="margin-top:4px"><h2>${esc(a.name)}</h2><small>${a.waiting?'順番待ち':'上場廃止'}</small></div><p class="note">${a.waiting?`上場数が${LIST_MAX}社に達しています。どこかが上場廃止になって枠が空いたら、次の日に上場します。`:`${a.delisted}日目に上場廃止になりました。`}</p>`;return}
   box.innerHTML=`<div class="sh" style="margin-top:4px"><h2>${esc(a.name)}</h2><small>${ok?`株価 ${fmt(last(a),1)}`:'明日上場'}</small></div>
   <table class="t2"><tr><td>株主</td><td>${holders(a)}人</td></tr><tr><td>アプリ紹介を見た</td><td>${a.views}</td></tr><tr><td>ストアを開いた</td><td>${a.opens}</td></tr></table>
-  <button class="btn" id="devUpd" style="margin-top:10px">アップデートを出した（試作用）</button> <label class="btn icbtn" for="myIc" style="margin-top:10px">アイコンを変える</label><input id="myIc" type="file" accept="image/*" hidden> <label class="btn icbtn" for="myOg" style="margin-top:10px">リンク画像を変える</label><input id="myOg" type="file" accept="image/*" hidden>
+  <button class="btn" id="devUpd" style="margin-top:10px">アップデートを出した</button> <label class="btn icbtn" for="myIc" style="margin-top:10px">アイコンを変える</label><input id="myIc" type="file" accept="image/*" hidden> <label class="btn icbtn" for="myOg" style="margin-top:10px">リンク画像を変える</label><input id="myOg" type="file" accept="image/*" hidden>
   <div class="sh" style="margin-top:18px"><h2>株価バッジ</h2><small>サイトやXのプロフに貼れる画像</small></div>${badgeHTML(a)}
   <div class="sh" style="margin-top:18px"><h2>自社株買い</h2></div>
   <table class="t2"><tr><td>ほかの銘柄への投資の利益</td><td class="${cls(ip)}">${ip>=0?'+':''}${fmt(ip)}</td></tr><tr><td>今週の枠（300＋利益の半分）</td><td>${fmt(bbCap())}</td></tr><tr><td>残り</td><td>${fmt(bbLeft())}</td></tr><tr><td>売れない株（7日しばり）</td><td>${locked()}株</td></tr></table>
@@ -1504,8 +1505,8 @@ $('copyPf').onclick=async()=>{const n=Object.keys(S.me.pos).map(id=>S.apps[id].n
 const GR={N:{w:58,q:1,n:'ノーマル'},R:{w:28,q:2,n:'レア'},SR:{w:11,q:3,n:'激レア'},UR:{w:3,q:5,n:'神レア'}},GCOST=300,GMAX=5,RK=['N','R','SR','UR'];
 let gBusy=false,gFast=false,gMuted=false,AC=null;
 const gs=()=>{S.ga=S.ga||{freeDay:-1,paidDay:-1,paid:0,log:[]};if(S.ga.paidDay!==S.day){S.ga.paidDay=S.day;S.ga.paid=0}return S.ga};
-const FEVER_UNTIL=Date.parse('2026-12-14T08:47:00Z'),EVT=()=>Date.now()<FEVER_UNTIL,evtMin=()=>Math.max(0,Math.ceil((FEVER_UNTIL-Date.now())/60000));
-const GOD=()=>{if(EVT())return true;try{return localStorage.getItem('as_gacha_unlim')==='1'}catch(e){return false}};
+const FEVER_UNTIL=0,EVT=()=>false,evtMin=()=>Math.max(0,Math.ceil((FEVER_UNTIL-Date.now())/60000));
+const GOD=()=>false;
 const canFree=()=>GOD()||gs().freeDay!==S.day;
 const sleep=ms=>new Promise(r=>setTimeout(r,gFast?Math.min(ms,40):ms));
 // 音（Web Audioで合成。音声ファイルなし）
@@ -1654,7 +1655,7 @@ function gInfo(){const g=gs(),B=curBet(),f=canFree()&&B.m===1,M=gMax();renderBet
 function pickStock(r){const L=live().filter(x=>x.id!==S.myApp).sort((p,q)=>last(q)-last(p)),n=L.length,h=Math.ceil(n/2),rnd=(a,b)=>L[a+Math.floor(Math.random()*Math.max(1,b-a))];
  // 株価の順位で決める: 神=株価1位 / 激レア=2〜4位 / レア=5位〜上位半分 / ノーマル=下位半分
  if(r==='UR')return L[0];if(r==='SR')return rnd(1,Math.min(4,n));if(r==='R')return rnd(Math.min(4,n-1),Math.max(h,5));return rnd(h,n)}
-function rollR(){if(window.__gforce){const k=window.__gforce;window.__gforce=null;return k}let x=Math.random()*100;for(const k of RK){x-=GR[k].w;if(x<0)return k}return'N'}
+function rollR(){let x=Math.random()*100;for(const k of RK){x-=GR[k].w;if(x<0)return k}return'N'}
 function resetStage(){[0,1,2].forEach(stopRoll);syms=live();[0,1,2].forEach(i=>{const el=$('r'+i);el.className='reel';el.innerHTML=symHTML(rollStar())});$('gBoard').classList.remove('hot');document.querySelector('.reels').className='reels';$('gx').classList.remove('rush');setHold('w');mas('');lines('');$('gPush').hidden=true;document.querySelectorAll('#gx .win-t,#gx .g3').forEach(e=>e.remove());$('gx').classList.remove('zone','zone-rb','frz')}
 function openGacha(){$('gGod').hidden=!GOD();$('gGod').textContent=EVT()?`引き放題 あと${evtMin()}分`:'無制限';$('gx').classList.add('on');$('gRes').classList.remove('on');$('gCtl').style.display='';$('gMsg').textContent='';gFast=false;resetStage();gLimitCheck();gInfo()}
 function closeGacha(){if(gBusy)return;[0,1,2].forEach(stopRoll);$('gx').classList.remove('on');renderAll()}
@@ -1720,7 +1721,7 @@ async function spin(){if(gBusy)return;const g=gs(),free=canFree();
  const BET=curBet(),useFree=free&&BET.m===1;gMult=useFree?1:BET.m;
  if(!useFree){if((!GOD()&&g.paid>=gMax())||S.me.cash<BET.c){gInfo();return}S.me.cash-=BET.c;if(!GOD())g.paid++}else if(!GOD())g.freeDay=S.day;
  gBusy=true;gFast=false;$('gCtl').style.display='none';$('gRes').classList.remove('on');resetStage();
- const r=rollR(),a=pickStock(r),q=GR[r].q*gMult,lvl=RK.indexOf(r),P=Object.assign(planG(r),window.__gp||{});window.__gp=null;
+ const r=rollR(),a=pickStock(r),q=GR[r].q*gMult,lvl=RK.indexOf(r),P=planG(r);
  for(const i of [0,1,2])roll(i);SND.turn();await sleep(450);
  if(P.ippatsu){ // 一発告知：前触れなしで暗転→ファンファーレ
   await sleep(700);await blackout();candlePat(true);for(const i of [0,1,2])land(i,a);
@@ -1783,7 +1784,7 @@ async function spin(){if(gBusy)return;const g=gs(),free=canFree();
  renderAll()}
 function renderGcard(){const f=canFree(),g=gs();$('gcardSub').textContent=f?'きょうの無料1回が残っています':`無料は使用済み・コインであと${Math.max(0,gMax()-g.paid)}回`;const b=$('gcardBtn');b.textContent=f?'無料で回す':`${fmt(curBet().c)}コイン`;b.className='gb '+(f?'free':'used')}
 $('gcard').onclick=openGacha;
-{let n=0,tm=null;$('gTitle').onclick=()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,1500);if(n>=5){n=0;try{localStorage.setItem('as_gacha_unlim',GOD()?'0':'1')}catch(e){}$('gGod').hidden=!GOD();toast(GOD()?'ガチャ無制限モード ON（この端末だけ）':'ガチャ無制限モード OFF');gInfo();renderGcard()}}}$('gSpin').onclick=spin;$('gClose').onclick=closeGacha;
+/* 隠し無制限モードは本番では無し */
 $('gSkip').onclick=()=>{gFast=true};
 $('gMute').onclick=()=>{gMuted=!gMuted;$('gMute').textContent=gMuted?'音 OFF':'音 ON'};
 
@@ -1872,7 +1873,7 @@ $('pBtn').onclick=async()=>{const u=$('pUrl').value.trim(),x=$('pX').value.trim(
   ['pUrl','pName','pX'].forEach(i=>$(i).value='');$('pOk').checked=false;toast(full?'上場枠がいっぱいなので順番待ちに入りました':`${n} を代行で上場しました（上場料なし）`);setTimeout(()=>{openSheet(shd('代行上場しました')+`<p class="note">本人に送るオーナーコードです。銘柄の「アプリ紹介」からも、いつでも見られます（運営だけに表示）。</p>${adminBox(a)}`);bindSheet();bindAdmin(a)},500)};
 /* ---------- 運営アカウントとオーナーコード ---------- */
 // 試作：運営モードは専用リンク（#admin=キー）で端末に記録。本番はサーバー側で運営アカウント（パスキー）にだけ権限を付け、コードの発行と照合もサーバーで行う
-const ADMIN_KEY='1096569a40c2',OWN_SALT='appkabu-own-v1',OWNER_SHARES=100;
+const ADMIN_H='31fae6ae9124937c17fb0ffda053c1abcd185a0e7ca777c72f0d6fad168161a4',OWN_SALT='appkabu-own-v1',OWNER_SHARES=100;
 const isAdmin=()=>!!(S&&S.admin);
 function h32(t){let h=2166136261;for(const c of t){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h}
 function ownCode(a){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let h=h32(OWN_SALT+'|'+a.name+'|'+(a.url||'')),o='';for(let i=0;i<6;i++){o+=A[h%A.length];h=Math.floor(h/A.length)||h32(o+a.name)}return'AK-'+o.slice(0,3)+'-'+o.slice(3)}
@@ -1898,9 +1899,9 @@ function becomeOwner(a){a.verified=true;a.mine=true;a.owner=true;a.founder=true;
   try{ipoCelebrate(a,false,0)}catch(e){toast('オーナーになりました')}}
 function adminBox(a){if(!isAdmin()||!a.proxy)return'';return`<div class="admbx"><b>運営だけに表示</b><div class="kv2" style="margin:6px 0"><span>オーナーコード</span><b class="num" style="letter-spacing:.06em">${ownCode(a)}</b><span>開発者</span><b>${esc(a.devX||'—')}</b></div><button class="pri" id="admCopy">コードつきの案内文をコピー</button></div>`}
 function bindAdmin(a){const b=$('admCopy');if(!b)return;b.onclick=async()=>{const t=ownMsg(a);try{await navigator.clipboard.writeText(t);toast('案内文をコピーしました')}catch(e){openSheet(shd('案内文')+`<pre style="white-space:pre-wrap;font-size:13px">${esc(t)}</pre>`);bindSheet()}}}
-function fromAdmin(){const m=(location.hash||'').match(/[#&]admin=([A-Za-z0-9]+)/);if(!m)return false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+function fromAdmin(){const m=(location.hash||'').match(/[#&]admin=([A-Za-z0-9]{1,64})/);if(!m)return false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   if(m[1]==='off'){S.admin=false;save();renderAll();toast('一般アカウントに戻りました');return true}
-  if(m[1]!==ADMIN_KEY){toast('このリンクは使えません');return true}S.admin=true;save();renderAll();toast('運営モードになりました（この端末だけ）');return true}
+  (async()=>{let ok=false;try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('appkabu-admin|'+m[1]));ok=[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')===ADMIN_H}catch(e){}if(!ok){toast('このリンクは使えません');return}S.admin=true;save();renderAll();toast('運営モードになりました（この端末だけ）')})();return true}
 function fromOwn(){const m=(location.hash||'').match(/[#&]own=([A-Za-z0-9_-]+)/);if(!m)return false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   let o=null;try{const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));const j=JSON.parse(new TextDecoder().decode(new Uint8Array([...b].map(c=>c.charCodeAt(0)))));if(j&&typeof j.n==='string')o={n:String(j.n).slice(0,20),u:String(j.u||'').slice(0,200),p:j.p==='ios'?'ios':'web',x:String(j.x||'').slice(0,30)}}catch(e){}if(!o){toast('リンクが壊れています');return true}
   let a=S.apps.find(x=>x.name===o.n&&!x.delisted);
@@ -1980,7 +1981,7 @@ async function doSave(k,cb){if(acctOf()){cb&&cb();return}const P=document.create
  S.acct={k,day:S.day};S.linked=k;const bonus=!S.saveBonus;if(bonus){S.saveBonus=1;S.me.cash+=SAVE_BONUS}save();
  P.classList.add('ok');P.querySelector('.fid').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>';
  P.querySelector('p').innerHTML=`保存しました${bonus?`<small>+${SAVE_BONUS}コイン</small>`:''}`;try{SND.R()}catch(e){}buzz([30,40,30]);
- await sleep(1300);P.remove();renderAll();renderAcct();if(cb){cb();return}toast('機種変更しても、同じ方法で続きから遊べます（試作なので本当の登録はしていません）')}
+ await sleep(1300);P.remove();renderAll();renderAcct();if(cb){cb();return}toast('この端末に保存しました。機種変更での引き継ぎは近日対応します')}
 function nudge(kind,d={},cb){if(acctOf()){cb&&cb();return}S.nd=S.nd||{};const req=kind==='list';
  if(kind==='limit'){if(S.nd.limitDay===S.day)return}else if(!req){if(S.nd[kind])return;if(kind!=='ipo'&&S.nd.lastDay===S.day)return}
  const hl=heldList(),v=hl.reduce((t,o)=>t+o.h.q*last(o.a),0);if(kind==='hold'&&hl.length<3)return;
