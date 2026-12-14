@@ -47,7 +47,7 @@ input,select,textarea{font:inherit;color:inherit}
 .btn{border:1px solid #d6d9de;border-radius:6px;padding:6px 10px;font-size:12px;font-weight:600;background:#fff;white-space:nowrap}
 .btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
 /* quick */
-.quick{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--card);padding:6px 8px 14px}
+.quick{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:var(--card);padding:6px 8px 14px}
 .quick button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:#30343a;padding:4px 0}
 .quick .qi{width:44px;height:44px;border-radius:12px;background:#f3f4f6;display:grid;place-items:center}
 .quick svg{width:22px;height:22px;stroke:#30343a;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -152,6 +152,7 @@ input,select,textarea{font:inherit;color:inherit}
 .bs button{padding:10px 0;font-weight:700;color:var(--sub)}
 .bs button.on.buy{background:var(--up);color:#fff}.bs button.on.sell{background:var(--dn);color:#fff}
 .kv2{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;font-size:13px;margin-bottom:14px}
+.qv{margin-bottom:6px}.qv:empty{display:none}.impn{font-size:11.5px;margin:-4px 0 12px;color:var(--sub)}
 .kv2 span{color:var(--sub)}.kv2 b{text-align:right;font-weight:600}
 .step{display:flex;align-items:center;border:1px solid #d6d9de;border-radius:8px;overflow:hidden;margin-bottom:8px}
 .step button{width:48px;height:46px;font-size:20px;background:#f6f7f8}
@@ -231,6 +232,26 @@ b,h2,h3{color:#3e444b}
 .quick .q3{background:#e2f3f9}.quick .q3 svg{stroke:#3fa9c9}
 .quick .q4{background:#ebe6fa}.quick .q4 svg{stroke:#8a6fd6}
 .quick .badge i{background:var(--red)}
+.quick .q5{background:#e3f5ec}.quick .q5 svg{stroke:#3daa73}
+.pftop{text-align:center;padding:6px 0 10px}.pftop small{font-size:12px;color:var(--sub)}.pftop>b{display:block;font-size:30px;font-weight:700;color:var(--ink);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.pfdc{font-size:13px;color:var(--sub);display:flex;gap:8px;justify-content:center;align-items:baseline}.pfdc b{font-size:14px}
+.pfkv{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:4px}.pfkv div{background:var(--soft);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.pfkv small{font-size:11px;color:var(--sub)}.pfkv b{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}.pfkv em{font-style:normal;align-self:flex-start;font-size:11px}
+.pfh4{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:700;margin:16px 0 8px;color:var(--ink)}.pfh4 small{font-size:11px;color:var(--mute);font-weight:400}
+.pfdn{display:flex;gap:14px;align-items:center}.pfring{width:118px;height:118px;border-radius:50%;flex:none;display:grid;place-items:center}
+.pfring>div{width:76px;height:76px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}.pfring small{font-size:10px;color:var(--sub)}.pfring b{font-size:18px;color:var(--ink)}
+.pfdn ul{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}.pfdn li{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink)}
+.pfdn li i{width:9px;height:9px;border-radius:3px;flex:none}.pfdn li span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pfdn li b{font-weight:600;font-variant-numeric:tabular-nums}.pfdn li.more{color:var(--mute);padding-left:15px}
+.pfh{width:100%;height:70px;display:block}.pfhx{display:flex;justify-content:space-between;font-size:10.5px;color:var(--sub);margin-top:3px;font-variant-numeric:tabular-nums}
+.pfseg{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto}.pfseg button{flex:none;font-size:12px;padding:5px 11px;border-radius:14px;background:var(--soft);color:var(--sub)}.pfseg button.on{background:var(--ink);color:#fff}
+.pfc{border:1px solid var(--line);border-radius:12px;padding:8px 10px 10px;margin-bottom:8px}
+.pfn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:2px 0 6px}.pfn .nm{flex:1;min-width:0}.pfn .nm b{display:block;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pfn .nm small{font-size:11px;color:var(--sub)}
+.pfn .r{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.pfn .r b{font-size:15px;font-variant-numeric:tabular-nums}
+.pfg{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:3px 8px;font-size:11.5px;align-items:baseline}.pfg span{color:var(--sub)}.pfg b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.pfg b.u{color:var(--up)}.pfg b.d{color:var(--dn)}
+.pfbar{position:relative;height:16px;background:var(--soft);border-radius:4px;margin:8px 0;overflow:hidden}.pfbar i{position:absolute;left:0;top:0;bottom:0;background:#cfe9f2}.pfbar small{position:relative;font-size:10.5px;color:var(--sub);padding-left:6px;line-height:16px}
+.pfbt{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px}.pfbt button{font-size:13px;font-weight:700;padding:8px 0;border-radius:8px}
+.pfbt .b{background:var(--up);color:#fff}.pfbt .b:disabled{background:var(--soft);color:var(--mute);font-size:10.5px;font-weight:600}.pfbt .s{background:var(--dn);color:#fff}.pfbt .c{background:var(--soft);color:var(--ink)}
 .assets{gap:8px}
 .assets div{border:0;background:var(--soft);border-radius:10px;padding:10px 12px;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
 .assets small{font-size:13px;color:#4d545c}
@@ -650,6 +671,7 @@ b,h2,h3{color:#3e444b}
 @keyframes vin{70%{transform:translateY(190px)}100%{transform:translateY(186px) scale(.2);opacity:0}}
 .ren{position:absolute;right:16px;top:96px;z-index:12;font:900 44px/1 "Hiragino Mincho ProN","Noto Serif JP",serif;color:#ffe45c;text-shadow:0 3px 0 #7a0000,0 0 18px #ff2a2a;animation:spin3 .35s cubic-bezier(.2,1.8,.4,1)}
 .pq .quick .qi{width:40px!important;height:40px!important}.pq .quick svg{width:21px!important;height:21px!important}.pq .quick button{font-size:9.5px!important;letter-spacing:-.04em}
+.pq .quick{grid-template-columns:repeat(3,minmax(0,1fr))!important;row-gap:10px!important;padding-top:6px!important}.pq .quick .qi{width:44px!important;height:44px!important}.pq .quick svg{width:22px!important;height:22px!important}.pq .quick button{font-size:10.5px!important}
 
 /* ---------- 記録の保存（クロージング） ---------- */
 #saveX{position:fixed;inset:0;z-index:70;max-width:480px;margin:0 auto;background:rgba(10,19,36,.55);display:flex;align-items:flex-end;animation:svf .2s}
@@ -805,6 +827,7 @@ tl-x.in-drop{animation:tldrop .5s cubic-bezier(.3,1.6,.5,1) both}
     </div>
     <div class="quick">
       <button data-go="list" class="qlistbtn"><span class="qi q0"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/><path d="M5 21h14"/></svg></span><em class="pop free">無料</em>上場する</button>
+      <button data-go="pf"><span class="qi q5"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></span>資産</button>
       <button data-go="ipo"><span class="qi q1 badge"><svg viewBox="0 0 24 24"><path d="M12 3v4M5 21h14M7 21V10l5-3 5 3v11M10 14h4M10 17h4"/></svg><i id="ipoN" hidden>0</i></span>上場予定</button>
       <button data-go="watch"><span class="qi q2"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span>ウォッチ</button>
       <button data-go="sell"><span class="qi q3"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 8l3 4 3-4M12 12v5M9 13h6M9 15.5h6"/></svg></span><em class="pop" id="profit" hidden>利益発生</em>株を売る</button>
@@ -1047,7 +1070,7 @@ const URLS={'アンタ':'https://www.anta-ansintatekae.com'};
 const LOGN=['小さな不具合を直しました','表示を速くしました','新しい機能を追加しました','デザインを見直しました','通知の設定を増やしました','使い方の説明を追加しました'];
 const BOTN=['株の神ゆうと','インデックス太郎','早耳さくら','逆張りケン','長期のミナ','モメンタム鈴木','初期株主ハル','値ごろ感のリコ','ガチホ田中','テンバガー狙いの空'];
 const KEY='as_mobile_v2',T0=Date.UTC(2027,0,1)/1000;
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);let pfSort='val',pfRet=0;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(n,d=0)=>Number(n).toLocaleString('ja-JP',{minimumFractionDigits:d,maximumFractionDigits:d});
 const pct=x=>(x>=0?'+':'')+(x*100).toFixed(2)+'%';
@@ -1098,11 +1121,34 @@ function fresh(){
   if(typeof ensureSelf==='function')ensureSelf(st);return st}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.apps)return s}catch(e){}return fresh()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function trade(who,a,q,imp=1){const px=last(a),cost=px*q;if(q>0&&who.cash<cost)return'コインが足りません';
+/* ---------- 板の代わり：仮想プール（買うと上がり、売ると下がる） ---------- */
+const FEE=.005,KEEP=.5;let lastFill=null;
+function depth(a){return Math.min(200000,60000+400*holders(a))}
+function prevC(a){const B=a.bars;return B.length>1?B[B.length-2].c:(B[0]?B[0].o:last(a))}
+function quote(a,q,imp=1){const p=last(a),R=depth(a)/imp,Y=R/p,pc=prevC(a);
+  if(q>0){const pmax=pc*1.2,maxQ=Math.max(0,Math.floor(Y*(1-Math.sqrt(p/pmax))-1e-9));
+    if(q>maxQ)return{err:maxQ>0?`ストップ高（前日比+20%）をこえるため、いま買えるのは最大${maxQ}株です`:'ストップ高です。きょうはこれ以上買えません',maxQ};
+    const g=R*q/(Y-q),np=p*Math.pow(Y/(Y-q),2),fee=Math.max(1,Math.ceil(g*FEE));return{g,fee,tot:g+fee,avg:g/q,np,r:np/p-1,maxQ}}
+  const n=-q,pmin=pc*.8,maxQ=Math.max(0,Math.floor(Y*(Math.sqrt(p/pmin)-1)+1e-9));
+  if(n>maxQ)return{err:maxQ>0?`ストップ安（前日比−20%）をこえるため、いま売れるのは最大${maxQ}株です`:'ストップ安です。きょうはこれ以上売れません',maxQ};
+  const g=R*n/(Y+n),np=p*Math.pow(Y/(Y+n),2),fee=Math.max(1,Math.ceil(g*FEE));return{g,fee,tot:g-fee,avg:g/n,np,r:np/p-1,maxQ}}
+function trade(who,a,q,imp=1){
+  if(who!==S.me){const px=last(a),cost=px*q;if(q>0&&who.cash<cost)return'コインが足りません';
+    const h=who.pos[a.id]||{q:0,c:0};if(q<0&&h.q<-q)return'持っている株数より多くは売れません';
+    if(q>0){h.c+=cost;h.q+=q}else{const cp=h.c*(-q)/h.q;h.c-=cp;h.q+=q}
+    who.cash-=cost;if(h.q===0)delete who.pos[a.id];else who.pos[a.id]=h;
+    a.flow=Math.max(-.12,Math.min(.12,a.flow+imp*Math.max(-.06,Math.min(.06,q*px/10000*.04))));a.vol+=Math.abs(q);return''}
   const h=who.pos[a.id]||{q:0,c:0};if(q<0&&h.q<-q)return'持っている株数より多くは売れません';
-  if(q>0){h.c+=cost;h.q+=q}else{const cp=h.c*(-q)/h.q;if(who===S.me&&a.id!==S.myApp)S.me.realized=(S.me.realized||0)+(-q)*px-cp;h.c-=cp;h.q+=q}
-  who.cash-=cost;if(h.q===0)delete who.pos[a.id];else who.pos[a.id]=h;
-  a.flow=Math.max(-.12,Math.min(.12,a.flow+imp*Math.max(-.06,Math.min(.06,q*px/10000*.04))));a.vol+=Math.abs(q);return''}
+  const Q=quote(a,q,imp);if(Q.err)return Q.err;if(q>0&&who.cash<Q.tot)return`コインが足りません（手数料こみで ${fmt(Math.ceil(Q.tot))}コイン必要）`;
+  const p0=last(a);
+  if(q>0){h.c+=Q.tot;h.q+=q;who.cash-=Q.tot}
+  else{const cp=h.c*(-q)/h.q;if(a.id!==S.myApp)S.me.realized=(S.me.realized||0)+Q.tot-cp;h.c-=cp;h.q+=q;who.cash+=Q.tot}
+  if(h.q===0)delete who.pos[a.id];else who.pos[a.id]=h;
+  const b=a.bars[a.bars.length-1];if(b){b.c=+Q.np.toFixed(1);b.h=Math.max(b.h,b.c);b.l=Math.min(b.l,b.c);b.v+=Math.abs(q)}
+  a.pd=(a.pd||0)+(1-KEEP)*Math.log(Q.np/p0);a.vol+=Math.abs(q);
+  lastFill={q,avg:Q.avg,fee:Q.fee,tot:Q.tot,r:Q.np/p0-1,np:Q.np};return''}
+function maxBuy(a){let lo=0,hi=Math.max(0,quote(a,1e9).maxQ||0);while(lo<hi){const m=Math.ceil((lo+hi)/2),Q=quote(a,m);if(!Q.err&&Q.tot<=S.me.cash)lo=m;else hi=m-1}return lo}
+function flashPx(r){const e=$('fPx');if(!e)return;e.classList.remove('tickf');void e.offsetWidth;e.classList.add('tickf')}
 function invProfit(){let u=0;for(const id in S.me.pos){if(+id===S.myApp)continue;const h=S.me.pos[id];u+=h.q*last(S.apps[id])-h.c}return (S.me.realized||0)+u}
 function bbCap(){return Math.round(300+Math.max(0,invProfit())*.5)}
 function bbLeft(){const wk=Math.floor(S.day/7);if(S.me.bbWeek!==wk){S.me.bbWeek=wk;S.me.bbUsed=0}return Math.max(0,bbCap()-(S.me.bbUsed||0))}
@@ -1176,9 +1222,11 @@ function nextDay(animate){
   for(const a of live()){a.views+=Math.round(rnd(3,12)+a.growth*40);a.opens+=Math.round(a.views*a.ctr*.05)}
   let path=null;
   for(const a of S.apps){if(S.day<a.ipo||a.delisted)continue;if(S.day===a.ipo&&!a.bars.length){makeBar(a,S.day,rnd(-.05,.25),rnd(300,600));news(`【新規上場】${a.name}（${a.univ}）が本日上場。初値がつきました`);continue}
+    if(a.pd){const lb=a.bars[a.bars.length-1];if(lb){lb.c=+(lb.c*Math.exp(-a.pd)).toFixed(1);lb.h=Math.max(lb.h,lb.c);lb.l=Math.min(lb.l,lb.c)}a.pd=0}
     const p=stepApp(a,S.day,false);if(a.id===sel)path=p}
   if(S.day%7===0){news('【決算】今週の数字が出ました。実力（星・伸び・更新）が株価に反映されます');S.apps.forEach(a=>{if(!a.bars.length||a.delisted)return;const b=a.bars[a.bars.length-1];b.c=+(b.c+(fair(a)-b.c)*.15).toFixed(1);b.h=Math.max(b.h,b.c);b.l=Math.min(b.l,b.c)})}
   delistCheck();
+  (S.me.vh=S.me.vh||[]).push([S.day,Math.round(value(S.me))]);if(S.me.vh.length>120)S.me.vh.shift();
   if(S.day%4===0&&S.pending.length&&listedN()<LIST_MAX){const a=mkApp(S.pending.shift(),S.apps.length,S.day+1);S.apps.push(a);news(`【上場予定】${a.name}（${a.univ}）が明日上場します`)}
   save();renderAll(animate?path:null)}
 
@@ -1269,7 +1317,7 @@ function renderTape(){const L=live();if(liveNow&&$('tape').children.length===L.l
 /* views */
 function show(v){if(v==='news'&&S){S.seen=S.news.length;save()}document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('cta').style.display=v==='home'?'':'none';document.body.style.paddingBottom=v==='home'?'132px':'76px';window.scrollTo(0,0)}
 function openSheet(html){$('sheetBody').innerHTML=html;$('scrim').classList.add('on');$('sheet').classList.add('on');$('sheet').scrollTop=0}
-function closeSheet(){$('scrim').classList.remove('on');$('sheet').classList.remove('on')}
+function closeSheet(){pfRet=0;$('scrim').classList.remove('on');$('sheet').classList.remove('on')}
 const shd=t=>`<div class="shd"><h3>${t}</h3><button class="x" data-x aria-label="閉じる">×</button></div>`;
 function bindSheet(){$('sheetBody').querySelectorAll('[data-x]').forEach(b=>b.onclick=closeSheet);bindRows($('sheetBody'))}
 function listSheet(title,arr,empty,note=''){openSheet(shd(title)+(note?`<p class="note" style="margin-bottom:6px">${note}</p>`:'')+(arr.length?arr.map(a=>row(a)).join(''):`<p class="empty">${empty}</p>`));bindSheet()}
@@ -1359,22 +1407,24 @@ function detail(a){const ex=a.ex||['—',1,'—','—',['—'],''],B=a.bars,b=a.
   bindSheet();$('dStore').onclick=()=>{a.opens++;save();if(a.url&&/^https:\/\//.test(a.url)){window.open(a.url,'_blank','noopener,noreferrer');return}toast((a.plat==='web'?'本番ではWebアプリが開きます':'本番ではApp Storeが開きます')+'（試作）')};$('dBuy').onclick=()=>buy(a,1);$('sheetBody').querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const n=+b.dataset.rv;S.myRv=S.myRv||{};if(S.myRv[a.id]||a.id===S.myApp)return;S.myRv[a.id]=n;addRv(a,n);save();toast(`★${n}をつけました（いまの評価 ★${a.rating.toFixed(1)}）`);detail(a);renderAll()});$('dShare').onclick=()=>shareStock(a);if($('dClaim'))$('dClaim').onclick=()=>claimSheet(a)}
 
 function buy(a,sd){side=sd;const h=S.me.pos[a.id],mine=a.id===S.myApp;
-  const def=sd>0?Math.max(1,Math.min(10,Math.floor(S.me.cash/last(a)))):(h?h.q:1);
+  const mb=maxBuy(a),def=sd>0?Math.max(1,Math.min(10,mb)):(h?h.q:1);
   openSheet(shd(esc(a.name))+`<div class="bs"><button class="buy ${sd>0?'on':''}" data-sd="1">買う</button><button class="sell ${sd<0?'on':''}" data-sd="-1">売る</button></div>
    <div class="kv2"><span>いまの株価</span><b class="num ${cls(chg(a))}">${fmt(last(a),1)}（${pct(chg(a))}）</b><span>持っているコイン</span><b class="num">${fmt(S.me.cash)}</b><span>持っている株</span><b class="num">${h?h.q:0}株</b></div>
    <div class="step"><button data-st="-1" aria-label="減らす">−</button><input id="qty" type="number" min="1" value="${def}" inputmode="numeric"><button data-st="1" aria-label="増やす">＋</button></div>
    <div class="qq"><button data-qq="1">1株</button><button data-qq="10">10株</button><button data-qq="max">${sd>0?'買えるだけ':'ぜんぶ'}</button></div>
-   <div class="kv2"><span>${sd>0?'必要なコイン':'受け取るコイン'}</span><b class="num" id="est"></b></div>
+   <div class="kv2 qv" id="qv"></div><div class="kv2"><span>${sd>0?'必要なコイン（手数料こみ）':'受け取るコイン（手数料引き後）'}</span><b class="num" id="est"></b></div>
+   <p class="note impn">${sd>0?'買うと株価が上がり、売ると下がります。すぐ売り戻しても、上がった分は自分の売りで下がるので、往復の手数料（約1%）ぶん損します。':'売ると株価が下がります。持ち株数が多いほど、また株主が少ない銘柄ほど大きく動きます。'}</p>
    <button class="go ${sd<0?'sell':''}" id="doIt">${sd>0?'買う':'売る'}</button><p class="msg" id="tmsg">${mine&&sd>0?'自分のアプリの株は、マイページの「自社株買い」からだけ買えます。':''}</p>`);
-  bindSheet();const q=()=>Math.max(1,Math.floor(+$('qty').value||0)),est=()=>$('est').textContent=fmt(q()*last(a))+'コイン';est();
+  bindSheet();const q=()=>Math.max(1,Math.floor(+$('qty').value||0)),est=()=>{const Q=quote(a,sd*q());if(Q.err){$('est').textContent='—';$('qv').innerHTML=`<span style="grid-column:1/-1;color:var(--up)">${Q.err}</span>`;return}
+    $('est').textContent=fmt(Math.ceil(Q.tot))+'コイン';$('qv').innerHTML=`<span>平均の約定価格</span><b class="num">${fmt(Q.avg,1)}</b><span>手数料（0.5%）</span><b class="num">${fmt(Q.fee)}</b><span>注文後の株価</span><b class="num ${cls(Q.r)}">${fmt(Q.np,1)}（${Q.r>=0?'+':''}${(Q.r*100).toFixed(2)}%）</b>`};est();
   $('qty').oninput=est;$('sheetBody').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{$('qty').value=Math.max(1,q()+ +b.dataset.st);est()});
-  $('sheetBody').querySelectorAll('[data-qq]').forEach(b=>b.onclick=()=>{const v=b.dataset.qq;$('qty').value=v==='max'?(sd>0?Math.max(1,Math.floor(S.me.cash/last(a))):(h?h.q:1)):v;est()});
+  $('sheetBody').querySelectorAll('[data-qq]').forEach(b=>b.onclick=()=>{const v=b.dataset.qq;$('qty').value=v==='max'?(sd>0?Math.max(1,maxBuy(a)):(h?Math.min(h.q,quote(a,-h.q).maxQ||h.q):1)):v;est()});
   $('sheetBody').querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>buy(a,+b.dataset.sd));
   if(mine&&sd>0)$('doIt').disabled=true;
-  $('doIt').onclick=()=>{const n=q();
+  $('doIt').onclick=()=>{const n=q(),back=pfRet;
     if(mine&&sd<0&&(S.me.pos[a.id]?.q||0)-locked()<n){$('tmsg').textContent=`自社株買いした株は7日間売れません（いま売れるのは ${Math.max(0,(S.me.pos[a.id]?.q||0)-locked())}株）`;return}
     const e=trade(S.me,a,sd*n);if(e){$('tmsg').textContent=e;return}
-    S.me.trades=(S.me.trades||0)+1;save();closeSheet();renderAll();toast(`${a.name} を ${n}株 ${sd>0?'買いました':'売りました'}（${fmt(last(a),1)}）`);if(sd>0)setTimeout(()=>nudge('hold'),1200)}}
+    S.me.trades=(S.me.trades||0)+1;save();closeSheet();renderAll();if(back)setTimeout(openPF,250);const F=lastFill;toast(`${a.name} を ${n}株 ${sd>0?'買いました':'売りました'}（平均 ${fmt(F.avg,1)}）／あなたの${sd>0?'買い':'売り'}で株価 ${F.r>=0?'+':''}${(F.r*100).toFixed(2)}%`);flashPx(F.r);if(sd>0)setTimeout(()=>nudge('hold'),1200)}}
 
 function renderDev(){$('listInfo').innerHTML=`<b>上場のルール</b><br>・上場料：最初の${LIST_MAX}社は<b>0コイン</b>（創業銘柄）。それ以降は${fmt(LIST_FEE)}コイン（ゲーム内のコイン。お金ではありません）<br>・いま申し込むと：${feeNow()?fmt(feeNow())+'コイン':'<b>無料・創業銘柄</b>'}<br>・1人1アプリまで<br>・上場できるのは${LIST_MAX}社まで（いま ${listedN()} / ${LIST_MAX}社）。いっぱいのときは順番待ち<br>・上場廃止：${DL_NOUPD}日間アップデートがない／株価${DL_LOW}未満が${DL_LOWDAYS}日続く。株主には最後の株価でコインを返します`;const box=$('devBox');if(S.myApp==null){box.innerHTML='';$('listBtn').disabled=false;$('listBtn').textContent='上場を申請する';return}
   $('listBtn').disabled=true;$('listBtn').textContent='上場済みです';
@@ -1388,10 +1438,10 @@ function renderDev(){$('listInfo').innerHTML=`<b>上場のルール</b><br>・�
   <div class="fm"><label for="bbAmt">使うコイン</label><input id="bbAmt" type="number" min="1" value="${Math.min(bbLeft(),Math.floor(S.me.cash))}"></div>
   <button class="pri" id="bbBtn" style="background:var(--up)" ${ok&&bbLeft()>0&&S.me.bbDay!==S.day?'':'disabled'}>自社株買いする</button>
   <p class="note" id="bbMsg" style="margin-top:8px">1日1回まで／枠は毎週リセット／買った株は7日間売れない／押し上げる力はふつうの買いの半分／ニュースで発表。ほかのアプリに投資して利益を出すほど枠が大きくなります。</p>`;
-  $('bbBtn').onclick=()=>{const amt=Math.min(Math.floor(+$('bbAmt').value||0),bbLeft(),Math.floor(S.me.cash)),q=Math.floor(amt/last(a));
+  $('bbBtn').onclick=()=>{const amt=Math.min(Math.floor(+$('bbAmt').value||0),bbLeft(),Math.floor(S.me.cash));let q=Math.floor(amt/last(a));while(q>0){const Q=quote(a,q,.5);if(!Q.err&&Q.tot<=amt)break;q--}
     if(q<1){$('bbMsg').textContent='コインが足りないか、枠が残っていません。';return}const e=trade(S.me,a,q,.5);if(e){$('bbMsg').textContent=e;return}
-    S.me.bbUsed=(S.me.bbUsed||0)+q*last(a);S.me.bbDay=S.day;(S.me.lock=S.me.lock||[]).push({d:S.day,q});
-    news(`【自社株買い】${a.name}（${a.code}）が ${q}株・${fmt(q*last(a))}コインの自社株買いを発表`);save();renderAll();toast('自社株買いを発表しました')};
+    S.me.bbUsed=(S.me.bbUsed||0)+lastFill.tot;S.me.bbDay=S.day;(S.me.lock=S.me.lock||[]).push({d:S.day,q});
+    news(`【自社株買い】${a.name}（${a.code}）が ${q}株・${fmt(lastFill.tot)}コインの自社株買いを発表`);save();renderAll();toast('自社株買いを発表しました')};
   $('devUpd').onclick=()=>{a.upd++;a.lastUpd=S.day;addLog(a,S.day,'アップデートを出しました');a.growth+=.03;a.flow+=.05;news(`【好材料】${a.name}（${a.code}）がアップデート。株主${holders(a)}人に通知`);save();renderAll();toast('株主に通知しました')}}
 
 /* events */
@@ -1402,6 +1452,7 @@ document.querySelectorAll('#rseg button').forEach(b=>b.onclick=()=>{rk=b.dataset
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;
   if(g==='list'){show('me');setTimeout(()=>{const q=$('qUrl');if(q){q.scrollIntoView({block:'center'})}},60)}
   else if(g==='rank')show('rank');
+  else if(g==='pf')openPF();
   else if(g==='watch'){const W=(S.watch||[]).map(id=>S.apps[id]).filter(x=>x&&S.day>=x.ipo);listSheet('ウォッチ',W,'銘柄の☆を押すとここに並びます')}
   else if(g==='ipo'){const up=S.apps.filter(x=>S.day<x.ipo);openSheet(shd('上場予定')+(up.length?up.map(x=>`<div class="row">${icon(x)}<div class="nm"><b>${esc(x.name)}<span class="tag g">${x.ipo}日目</span></b><small>${esc(x.univ)}・${plat(x)}・${esc(x.desc)}</small></div></div>`).join(''):'<p class="empty">いまはありません。4日ごとに次の上場が発表されます。</p>')+`<p class="note" style="margin-top:8px">待っているアプリ：${S.pending.map(p=>esc(p[0])).join('・')||'なし'}</p>`);bindSheet()}
   else if(g==='sell'){const P=Object.keys(S.me.pos).map(id=>S.apps[id]);openSheet(shd('株を売る')+(P.length?P.map(x=>row(x)).join(''):'<p class="empty">売れる株がありません</p>'));$('sheetBody').querySelectorAll('[data-x]').forEach(b=>b.onclick=closeSheet);$('sheetBody').querySelectorAll('[data-id]').forEach(r=>r.onclick=()=>buy(S.apps[+r.dataset.id],-1))}});
@@ -1821,6 +1872,44 @@ document.addEventListener('click',async e=>{if(e.target&&e.target.id==='bdgCopy'
 const IOS=/iPhone|iPad|Macintosh/.test(navigator.userAgent),PK_L=IOS?'Face IDで保存':'指紋・顔認証で保存',SAVE_BONUS=5000;
 const FID='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2M9 9v1.5M15 9v1.5M12 9v4.5h-1M9 16.5c1.8 1.4 4.2 1.4 6 0"/></svg>';
 const acctOf=()=>S.acct||(S.linked?{k:S.linked}:null);
+/* ---------- ポートフォリオ ---------- */
+const PFC=['#e5605f','#3fa9c9','#e9a825','#5cc58f','#9a7ee0','#f08c97','#4d7fd6','#d98a3d','#2fb5a0','#b06fc0'];
+function pfData(){const H=heldList().map(({a,h})=>{const px=last(a),B=a.bars,pc=B.length>1?B[B.length-2].c:(B[0]?B[0].o:px),v=h.q*px,pl=v-h.c;return{a,h,px,v,pl,plr:h.c?pl/h.c:0,dc:h.q*(px-pc),dr:pc?px/pc-1:0}});
+  const sv=H.reduce((s,x)=>s+x.v,0),cost=H.reduce((s,x)=>s+x.h.c,0),dc=H.reduce((s,x)=>s+x.dc,0);return{H,sv,cost,pl:sv-cost,dc,cash:S.me.cash,tot:sv+S.me.cash}}
+function pfDonut(D){const parts=[...D.H].sort((p,q)=>q.v-p.v).map((x,i)=>({n:x.a.name,v:x.v,c:PFC[i%PFC.length]}));parts.push({n:'現金',v:D.cash,c:'#d5dae0'});
+  let acc=0;const T=D.tot||1,seg=parts.filter(p=>p.v>0).map(p=>{const s=acc/T*360;acc+=p.v;return`${p.c} ${s.toFixed(2)}deg ${(acc/T*360).toFixed(2)}deg`}).join(',');
+  return`<div class="pfdn"><div class="pfring" style="background:conic-gradient(${seg||'#d5dae0 0deg 360deg'})"><div><small>株の割合</small><b>${D.tot?Math.round(D.sv/D.tot*100):0}%</b></div></div>
+   <ul>${parts.filter(p=>p.v>0).slice(0,7).map(p=>`<li><i style="background:${p.c}"></i><span>${esc(p.n)}</span><b>${(p.v/T*100).toFixed(1)}%</b></li>`).join('')}${parts.filter(p=>p.v>0).length>7?'<li class="more">ほか</li>':''}</ul></div>`}
+function pfHist(D){const V=[...(S.me.vh||[]).filter(x=>x[0]<S.day),[S.day,Math.round(D.tot)]].slice(-30);if(V.length<2)return'<p class="note">1日すすめると、ここに総資産の推移が出ます。</p>';
+  const ys=V.map(x=>x[1]),mn=Math.min(...ys),mx=Math.max(...ys),r=mx-mn||1,w=320,h=70,pts=V.map((x,i)=>[(i/(V.length-1))*w,h-4-((x[1]-mn)/r)*(h-12)]);
+  const up=ys[ys.length-1]>=ys[0],col=up?'var(--up)':'var(--dn)',d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  return`<svg class="pfh" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="${d} L${w} ${h} L0 ${h}Z" fill="${up?'#fdeceb':'#e6f4fa'}" opacity=".8"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+   <div class="pfhx"><span>${V[0][0]}日目 ${fmt(ys[0])}</span><span>最高 ${fmt(mx)}</span><span>いま ${fmt(ys[ys.length-1])}</span></div>`}
+function openPF(){const D=pfData(),SO={val:['評価額',x=>-x.v],pl:['損益',x=>-x.pl],plr:['損益率',x=>-x.plr],dc:['前日比',x=>-x.dr]};
+  const H=[...D.H].sort((p,q)=>SO[pfSort][1](p)-SO[pfSort][1](q)),real=S.me.realized||0;
+  openSheet(shd('資産・ポートフォリオ')+`<div class="pftop"><small>総資産（コイン）</small><b class="num">${fmt(D.tot)}</b>
+    <div class="pfdc"><span>前日比</span><b class="${cls(D.dc)}">${D.dc>=0?'+':''}${fmt(D.dc)}（${pct(D.tot-D.dc?D.dc/(D.tot-D.dc):0)}）</b></div></div>
+   <div class="pfkv"><div><small>評価損益</small><b class="${cls(D.pl)}">${D.pl>=0?'+':''}${fmt(D.pl)}</b><em class="chip ${cls(D.pl)}">${pct(D.cost?D.pl/D.cost:0)}</em></div>
+    <div><small>確定した損益</small><b class="${cls(real)}">${real>=0?'+':''}${fmt(real)}</b></div>
+    <div><small>株の評価額</small><b>${fmt(D.sv)}</b></div><div><small>現金</small><b>${fmt(D.cash)}</b></div></div>
+   <h4 class="pfh4">資産の内訳</h4>${pfDonut(D)}
+   <h4 class="pfh4">総資産の推移<small>最大30日</small></h4>${pfHist(D)}
+   <h4 class="pfh4">保有銘柄<small>${H.length}銘柄</small></h4>
+   <div class="pfseg">${Object.entries(SO).map(([k,v])=>`<button data-pfs="${k}" class="${k===pfSort?'on':''}">${v[0]}順</button>`).join('')}</div>
+   ${H.length?H.map(x=>{const a=x.a,mine=a.id===S.myApp,sh=D.tot?x.v/D.tot:0;return`<div class="pfc">
+     <button class="pfn" data-pfgo="${a.id}">${icon(a)}<div class="nm"><b>${esc(a.name)}${mine?'<span class="tag g">自分</span>':''}</b><small>${a.code}・${x.h.q}株</small></div>
+      <div class="r"><b class="${cls(x.dr)}">${fmt(x.px,1)}</b><span class="chip ${cls(x.dr)}">${pct(x.dr)}</span></div></button>
+     <div class="pfg"><span>評価額</span><b>${fmt(x.v)}</b><span>評価損益</span><b class="${cls(x.pl)}">${x.pl>=0?'+':''}${fmt(x.pl)}（${pct(x.plr)}）</b>
+      <span>平均取得</span><b>${fmt(x.h.c/x.h.q,1)}</b><span>前日比</span><b class="${cls(x.dc)}">${x.dc>=0?'+':''}${fmt(x.dc)}</b></div>
+     <div class="pfbar"><i style="width:${(sh*100).toFixed(1)}%"></i><small>構成比 ${(sh*100).toFixed(1)}%</small></div>
+     <div class="pfbt"><button class="b" data-pfb="${a.id}" ${mine?'disabled':''}>${mine?'自社株買いはマイページ':'買い増し'}</button><button class="s" data-pfsl="${a.id}">売る</button><button class="c" data-pfgo="${a.id}">チャート</button></div></div>`}).join('')
+   :'<p class="empty">まだ株を持っていません。ホームで銘柄を選ぶか、ガチャを回してみよう。</p>'}
+   <p class="note" style="margin-top:10px">コインはゲーム内だけのものです。お金にはかえられません。</p>`);
+  bindSheet();const B=$('sheetBody');
+  B.querySelectorAll('[data-pfs]').forEach(b=>b.onclick=()=>{pfSort=b.dataset.pfs;const y=$('sheet').scrollTop;openPF();$('sheet').scrollTop=y});
+  B.querySelectorAll('[data-pfb]').forEach(b=>b.onclick=()=>{pfRet=1;buy(S.apps[+b.dataset.pfb],1)});
+  B.querySelectorAll('[data-pfsl]').forEach(b=>b.onclick=()=>{pfRet=1;buy(S.apps[+b.dataset.pfsl],-1)});
+  B.querySelectorAll('[data-pfgo]').forEach(b=>b.onclick=e=>{e.stopPropagation();pick(+b.dataset.pfgo)})}
 function heldList(){return Object.entries(S.me.pos||{}).map(([id,h])=>({a:S.apps.find(x=>String(x.id)===String(id)),h})).filter(o=>o.a&&o.h&&o.h.q>0)}
 function placeAcct(ac){const V=$('v-me'),A=$('acctSec');if(!V||!A)return;A.classList.toggle('need',!ac);
  if(!ac){if(V.firstElementChild!==A){A.style.marginTop='0';V.insertBefore(A,V.firstElementChild);const n=A.nextElementSibling;if(n)n.style.marginTop=''}}
@@ -1891,6 +1980,7 @@ function liveTick(){if(document.hidden||!S)return;const ae=document.activeElemen
  const L=live();let spike=null;
  for(const a of L){const b=a.bars[a.bars.length-1];if(!b)continue;const pc=a.bars.length>1?a.bars[a.bars.length-2].c:b.o;
   a.tm=(a.tm||0)*.85+rnd(-.004,.004);let r=rnd(-.007,.007)+a.tm+(fair(a)-b.c)/b.c*.002;
+  if(a.pd){const d=a.pd*.012;a.pd-=d;r-=d;if(Math.abs(a.pd)<1e-4)a.pd=0}
   if(!spike&&Math.random()<.008){spike=a;r+=(Math.random()<.55?1:-1)*rnd(.03,.07)}
   let c=+(b.c*(1+r)).toFixed(1);c=Math.max(+(pc*.8).toFixed(1),Math.min(+(pc*1.2).toFixed(1),c));
   b.c=c;b.h=Math.max(b.h,c);b.l=Math.min(b.l,c);b.v+=Math.round(rnd(0,6)*(1+Math.abs(r)*80))}
