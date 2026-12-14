@@ -233,6 +233,9 @@ b,h2,h3{color:#3e444b}
 .quick .q4{background:#ebe6fa}.quick .q4 svg{stroke:#8a6fd6}
 .quick .badge i{background:var(--red)}
 
+.admbx{margin-top:12px;padding:10px 12px;border:1.5px solid #e9a825;background:#fffaf0;border-radius:10px}.admbx>b{font-size:12px;color:#b07a00}
+.ocbx{padding:12px;border:1px dashed #b9c0c7;border-radius:10px;background:#fafbfc}.ocbx>b{font-size:14px}
+
 .lhd{border-radius:12px;overflow:hidden;aspect-ratio:1.91/1;background:#f1f3f5;margin-bottom:10px;position:relative}.lhd img{width:100%;height:100%;object-fit:cover;display:block}
 .lhd.auto{display:flex;align-items:center;gap:14px;padding:16px 18px;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));color:#fff}
 .lhd.auto .lhi .ic{box-shadow:0 6px 18px rgba(0,0,0,.25);border:3px solid rgba(255,255,255,.85)}.lht{display:flex;flex-direction:column;gap:4px;min-width:0}.lht b{font-size:21px;font-weight:800;line-height:1.2}.lht span{font-size:13.5px;line-height:1.45;opacity:.95}.lht small{font-size:11px;opacity:.7;margin-top:4px}
@@ -1425,7 +1428,7 @@ function detail(a){const ex=a.ex||['—',1,'—','—',['—'],''],B=a.bars,b=a.
    <h4>レビューする</h4>${a.id===S.myApp?'<p class="note">自分のアプリにはレビューできません</p>':(S.myRv||{})[a.id]?`<p class="note">あなたは★${S.myRv[a.id]}をつけました</p>`:`<div class="rvst">${[1,2,3,4,5].map(n=>`<button data-rv="${n}" aria-label="★${n}">★</button>`).join('')}</div><p class="note">使ってみた感想で★をつけてください（1銘柄1回）。星は株価に効きます。</p>`}
    <button class="go" id="dBuy" style="margin-top:8px">この銘柄を買う</button>
    <button class="pri" id="dShare" style="background:#fff;color:var(--ink);border:1px solid #d6d9de;margin-top:8px">この銘柄をシェア（見た人は1株もらえる）</button>
-   ${a.proxy&&!a.verified?'<button class="pri" id="dClaim" style="background:#fff;color:var(--ink);border:1px dashed #b9c0c7;margin-top:8px">これは自分のアプリです（本人確認）</button>':''}</div>`);
+   ${a.proxy&&!a.verified?'<button class="pri" id="dClaim" style="background:#fff;color:var(--ink);border:1px dashed #b9c0c7;margin-top:8px">これは自分のアプリです（オーナーコードを入れる）</button>':''}${adminBox(a)}</div>`);bindAdmin(a);
   bindSheet();bindPlay($('sheetBody'));if($('dStore'))$('dStore').onclick=()=>{a.opens++;save();if(a.url&&/^https:\/\//.test(a.url)){window.open(a.url,'_blank','noopener,noreferrer');return}toast((a.plat==='web'?'本番ではWebアプリが開きます':'本番ではApp Storeが開きます')+'（試作）')};$('dBuy').onclick=()=>buy(a,1);$('sheetBody').querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const n=+b.dataset.rv;S.myRv=S.myRv||{};if(S.myRv[a.id]||a.id===S.myApp)return;S.myRv[a.id]=n;addRv(a,n);save();toast(`★${n}をつけました（いまの評価 ★${a.rating.toFixed(1)}）`);detail(a);renderAll()});$('dShare').onclick=()=>shareStock(a);if($('dClaim'))$('dClaim').onclick=()=>claimSheet(a)}
 
 function buy(a,sd){side=sd;const h=S.me.pos[a.id],mine=a.id===S.myApp;
@@ -1448,7 +1451,7 @@ function buy(a,sd){side=sd;const h=S.me.pos[a.id],mine=a.id===S.myApp;
     const e=trade(S.me,a,sd*n);if(e){$('tmsg').textContent=e;return}
     S.me.trades=(S.me.trades||0)+1;save();closeSheet();renderAll();if(back)setTimeout(openPF,250);const F=lastFill;toast(`${a.name} を ${n}株 ${sd>0?'買いました':'売りました'}（平均 ${fmt(F.avg,1)}）／あなたの${sd>0?'買い':'売り'}で株価 ${F.r>=0?'+':''}${(F.r*100).toFixed(2)}%`);flashPx(F.r);if(sd>0)setTimeout(()=>nudge('hold'),1200)}}
 
-function renderDev(){$('listInfo').innerHTML=`<b>上場のルール</b><br>・上場料：最初の${LIST_MAX}社は<b>0コイン</b>（創業銘柄）。それ以降は${fmt(LIST_FEE)}コイン（ゲーム内のコイン。お金ではありません）<br>・いま申し込むと：${feeNow()?fmt(feeNow())+'コイン':'<b>無料・創業銘柄</b>'}<br>・1人1アプリまで<br>・上場できるのは${LIST_MAX}社まで（いま ${listedN()} / ${LIST_MAX}社）。いっぱいのときは順番待ち<br>・上場廃止：${DL_NOUPD}日間アップデートがない／株価${DL_LOW}未満が${DL_LOWDAYS}日続く。株主には最後の株価でコインを返します`;const box=$('devBox');if(S.myApp==null){box.innerHTML='';$('listBtn').disabled=false;$('listBtn').textContent='上場を申請する';return}
+function renderDev(){$('listInfo').innerHTML=`<b>上場のルール</b><br>・上場料：最初の${LIST_MAX}社は<b>0コイン</b>（創業銘柄）。それ以降は${fmt(LIST_FEE)}コイン（ゲーム内のコイン。お金ではありません）<br>・いま申し込むと：${feeNow()?fmt(feeNow())+'コイン':'<b>無料・創業銘柄</b>'}<br>・1人1アプリまで<br>・上場できるのは${LIST_MAX}社まで（いま ${listedN()} / ${LIST_MAX}社）。いっぱいのときは順番待ち<br>・上場廃止：${DL_NOUPD}日間アップデートがない／株価${DL_LOW}未満が${DL_LOWDAYS}日続く。株主には最後の株価でコインを返します`;const box=$('devBox');$('proxyBox').hidden=!isAdmin();if(S.myApp==null){box.innerHTML=`<div class="ocbx"><b>運営に代行で上場してもらった人へ</b><p class="note">届いたオーナーコードを入れると、その銘柄があなたのものになります（創業者株${OWNER_SHARES}株・自社株買いなど）。</p><button class="pri" id="ocOpen" style="background:#fff;color:var(--ink);border:1px solid #d6d9de">オーナーコードを入れる</button></div>`;$('ocOpen').onclick=()=>claimSheet(null);$('listBtn').disabled=false;$('listBtn').textContent='上場を申請する';return}
   $('listBtn').disabled=true;$('listBtn').textContent='上場済みです';
   const a=S.apps[S.myApp],ok=S.day>=a.ipo,ip=invProfit();if(a.waiting||a.delisted){box.innerHTML=`<div class="sh" style="margin-top:4px"><h2>${esc(a.name)}</h2><small>${a.waiting?'順番待ち':'上場廃止'}</small></div><p class="note">${a.waiting?`上場数が${LIST_MAX}社に達しています。どこかが上場廃止になって枠が空いたら、次の日に上場します。`:`${a.delisted}日目に上場廃止になりました。`}</p>`;return}
   box.innerHTML=`<div class="sh" style="margin-top:4px"><h2>${esc(a.name)}</h2><small>${ok?`株価 ${fmt(last(a),1)}`:'明日上場'}</small></div>
@@ -1866,16 +1869,43 @@ $('pBtn').onclick=async()=>{const u=$('pUrl').value.trim(),x=$('pX').value.trim(
   const full=listedN()>=LIST_MAX;const a=mkApp([n,'—','#7c8794',n[0],0,'（本人が確認すると説明が入ります）',4.0,1,2,.04,g.plat],S.apps.length,S.day+1);
   a.url=u;a.proxy=true;a.verified=false;a.devX=x||'（未入力）';a.ex=[a.devX,1,'（本人確認後に入ります）','—',['代行上場（運営が登録）'],'本人確認まだ'];if(full){a.waiting=true;a.ipo=1e9}
   S.apps.push(a);news(full?`【代行上場】${n}が順番待ちに入りました`:`【代行上場】${n}が明日上場します（開発者 ${a.devX}）`);save();renderAll();
-  ['pUrl','pName','pX'].forEach(i=>$(i).value='');$('pOk').checked=false;toast(full?'上場枠がいっぱいなので順番待ちに入りました':`${n} を代行で上場しました（上場料なし）`)};
-function claimSheet(a){const code='as-'+(a.code+'-'+(a.name.length*7919)).replace(/\D/g,'').slice(0,8);
-  openSheet(shd('本人確認')+`<p class="note">「${esc(a.name)}」の開発者だと確認できたら、この銘柄があなたの上場アプリになります。確認のしかたは、どちらか1つでOKです。</p>
-   <h4 style="margin-top:14px">1. Xで確認</h4><p class="note">代行上場のときの開発者：${esc(a.devX||'—')}。同じXアカウントでログインすると確認できます。</p><button class="pri" id="cX">Xで確認する</button>
-   <h4 style="margin-top:18px">2. サイトに1行貼る</h4><p class="note">アプリのサイト（またはサポートページ）の &lt;head&gt; にこの1行を貼ってから、確認を押してください。</p>
-   <pre style="background:#f3f5f7;padding:10px;border-radius:8px;font-size:12px;white-space:pre-wrap;word-break:break-all">&lt;meta name="app-stock-verify" content="${code}"&gt;</pre><button class="pri" id="cTag" style="background:#fff;color:var(--ink);border:1px solid #d6d9de">貼ったので確認する</button>
-   <p class="note" style="margin-top:10px">※試作なので、押すと確認できたことにします。本番では実際に確かめます。</p>`);bindSheet();
-  const ok=how=>{if(S.myApp!=null&&S.myApp!==a.id){toast('1人1アプリまでです。いまの上場アプリがあるので確認できません');return}
-    a.verified=true;a.mine=true;S.myApp=a.id;a.ex=['あなた',1,'（入力なし）','無料',['代行上場から本人確認済み'],'本人確認しました。よろしくお願いします！'];news(`【本人確認】${a.name}の開発者が確認されました（${how}）`);save();closeSheet();renderAll();toast(`本人確認できました。「マイページ」から更新や自社株買いが使えます`)};
-  $('cX').onclick=()=>ok('X');$('cTag').onclick=()=>ok('サイトのタグ')}
+  ['pUrl','pName','pX'].forEach(i=>$(i).value='');$('pOk').checked=false;toast(full?'上場枠がいっぱいなので順番待ちに入りました':`${n} を代行で上場しました（上場料なし）`);setTimeout(()=>{openSheet(shd('代行上場しました')+`<p class="note">本人に送るオーナーコードです。銘柄の「アプリ紹介」からも、いつでも見られます（運営だけに表示）。</p>${adminBox(a)}`);bindSheet();bindAdmin(a)},500)};
+/* ---------- 運営アカウントとオーナーコード ---------- */
+// 試作：運営モードは専用リンク（#admin=キー）で端末に記録。本番はサーバー側で運営アカウント（パスキー）にだけ権限を付け、コードの発行と照合もサーバーで行う
+const ADMIN_KEY='1096569a40c2',OWN_SALT='appkabu-own-v1',OWNER_SHARES=100;
+const isAdmin=()=>!!(S&&S.admin);
+function h32(t){let h=2166136261;for(const c of t){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h}
+function ownCode(a){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let h=h32(OWN_SALT+'|'+a.name+'|'+(a.url||'')),o='';for(let i=0;i<6;i++){o+=A[h%A.length];h=Math.floor(h/A.length)||h32(o+a.name)}return'AK-'+o.slice(0,3)+'-'+o.slice(3)}
+function normCode(t){return String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function findByCode(t){const k=normCode(t);return S.apps.find(a=>a.proxy&&!a.delisted&&normCode(ownCode(a))===k)}
+function ownLink(a){const o={n:a.name,u:a.url||'',p:a.plat,x:a.devX||''};const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return`${baseURL()}#own=${b}`}
+function ownMsg(a){return`${a.devX&&a.devX!=='（未入力）'?a.devX+' さん':''}\nOKをいただいたので「${a.name}」をアプリ株式市場に上場しました。ありがとうございます！\n\nご自身の銘柄として使うには、下のリンクを開いて、オーナーコードを入れてください（1分ほど）。\nオーナーコード：${ownCode(a)}\n${ownLink(a)}\n\nオーナーになると\n・創業者株 ${OWNER_SHARES}株\n・自社株買い\n・アップデートを株主にお知らせ\n・アイコンとリンク画像の変更\nが使えるようになります。`}
+function claimSheet(a,pre=''){
+  openSheet(shd('オーナーコードで本人確認')+`<p class="note">${a?`「${esc(a.name)}」は運営が代行で上場した銘柄です。`:''}運営から届いた <b>オーナーコード</b> を入れると、その銘柄があなたの上場アプリになります。</p>
+   <div class="fm" style="margin-top:12px"><label for="ocIn">オーナーコード</label><input id="ocIn" placeholder="AK-XXX-XXX" autocapitalize="characters" autocomplete="off" value="${esc(pre)}" style="font:600 18px/1.2 ui-monospace,monospace;letter-spacing:.08em;text-align:center"></div>
+   <button class="pri" id="ocGo" style="margin-top:10px">オーナーになる</button><p class="msg" id="ocMsg"></p>
+   <h4 style="margin-top:16px">オーナー特典</h4><ul class="f"><li>創業者株 ${OWNER_SHARES}株（7日間は売れません）</li><li>自社株買い・株主へのアップデート通知</li><li>アイコンとリンク画像の変更</li><li>創業銘柄バッジ・上場料0</li></ul>
+   <p class="note" style="margin-top:8px">コードを持っていない場合は、運営（Xの公式アカウント）にDMしてください。</p>`);bindSheet();
+  $('ocGo').onclick=()=>{const t=$('ocIn').value,b=findByCode(t);
+    if(!b){$('ocMsg').textContent=normCode(t).length<8?'コードは AK-XXX-XXX の形です':'このコードの銘柄が見つかりません（もう本人確認済みか、コードが違います）';return}
+    if(S.myApp!=null&&S.myApp!==b.id){$('ocMsg').textContent='1人1アプリまでです。いまの上場アプリがあるので受け取れません';return}
+    if(!acctOf()){closeSheet();nudge('list',{name:b.name},()=>setTimeout(()=>becomeOwner(b),300));return}
+    becomeOwner(b)}}
+function becomeOwner(a){a.verified=true;a.mine=true;a.owner=true;a.founder=true;a.proxy=false;S.myApp=a.id;
+  a.ex=['あなた',1,(a.ex&&a.ex[2]&&!/本人確認/.test(a.ex[2]))?a.ex[2]:'（アプリ紹介を編集してください）','無料',['オーナーコードで本人確認済み'],'オーナーになりました。よろしくお願いします！'];
+  const h=S.me.pos[a.id]||{q:0,c:0};h.q+=OWNER_SHARES;S.me.pos[a.id]=h;(S.me.lock=S.me.lock||[]).push({d:S.day,q:OWNER_SHARES});
+  news(`【オーナー登場】${a.name}（${a.code}）の開発者がオーナーコードで本人確認。創業者株${OWNER_SHARES}株を受け取りました`);save();closeSheet();renderAll();
+  try{ipoCelebrate(a,false,0)}catch(e){toast('オーナーになりました')}}
+function adminBox(a){if(!isAdmin()||!a.proxy)return'';return`<div class="admbx"><b>運営だけに表示</b><div class="kv2" style="margin:6px 0"><span>オーナーコード</span><b class="num" style="letter-spacing:.06em">${ownCode(a)}</b><span>開発者</span><b>${esc(a.devX||'—')}</b></div><button class="pri" id="admCopy">コードつきの案内文をコピー</button></div>`}
+function bindAdmin(a){const b=$('admCopy');if(!b)return;b.onclick=async()=>{const t=ownMsg(a);try{await navigator.clipboard.writeText(t);toast('案内文をコピーしました')}catch(e){openSheet(shd('案内文')+`<pre style="white-space:pre-wrap;font-size:13px">${esc(t)}</pre>`);bindSheet()}}}
+function fromAdmin(){const m=(location.hash||'').match(/[#&]admin=([A-Za-z0-9]+)/);if(!m)return false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(m[1]==='off'){S.admin=false;save();renderAll();toast('一般アカウントに戻りました');return true}
+  if(m[1]!==ADMIN_KEY){toast('このリンクは使えません');return true}S.admin=true;save();renderAll();toast('運営モードになりました（この端末だけ）');return true}
+function fromOwn(){const m=(location.hash||'').match(/[#&]own=([A-Za-z0-9_-]+)/);if(!m)return false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  let o=null;try{const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));const j=JSON.parse(new TextDecoder().decode(new Uint8Array([...b].map(c=>c.charCodeAt(0)))));if(j&&typeof j.n==='string')o={n:String(j.n).slice(0,20),u:String(j.u||'').slice(0,200),p:j.p==='ios'?'ios':'web',x:String(j.x||'').slice(0,30)}}catch(e){}if(!o){toast('リンクが壊れています');return true}
+  let a=S.apps.find(x=>x.name===o.n&&!x.delisted);
+  if(!a){const g=o.p==='ios'?'ios':'web';a=mkApp([o.n,'—','#7c8794',o.n[0],0,'（オーナーが確認すると説明が入ります）',4.0,1,2,.04,g],S.apps.length,S.day);a.url=/^https:\/\//.test(o.u)?o.u:'';a.proxy=true;a.verified=false;a.devX=o.x||'';a.ex=[a.devX||'—',1,'（本人確認後に入ります）','—',['代行上場（運営が登録）'],'本人確認まだ'];stepApp(a,S.day,true);S.apps.push(a);save();renderAll()}
+  closeSheet();setTimeout(()=>claimSheet(a.proxy?a:null),300);return true}
 async function shareStock(a){const up=chg(a)>=0,link=`${baseURL()}#s=${a.code}`;
   const t=`「${a.name}」、買っといてよかった\n株価 ${fmt(last(a),1)}（${pct(chg(a))}）\nこのリンクから来た人は1株もらえる\n#アプリ株式市場\n${link}`;
   try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -2014,8 +2044,8 @@ function liveTick(){if(document.hidden||!S)return;const ae=document.activeElemen
  const fp=$('fPx');if(fp){fp.classList.remove('tickf');void fp.offsetWidth;fp.classList.add('tickf')}
  if(++liveTick.n%4===0)save()}
 liveTick.n=0;setInterval(liveTick,2500);
-const FIRST=(()=>{try{return !localStorage.getItem(KEY)}catch(e){return false}})();S=load();ensureSelf(S);upgradeBots(S);S.apps.forEach(a=>{if(!a.rv){if(a.mine){a.q=3.6;a.rv={s:0,n:0};rvCalc(a)}else rvInit(a)}});save();initChart();renderAll();renderAcct();if(/[#&]inv=/.test(location.hash)){fromInvite()}else if(/[#&?]s=\d/.test(location.hash+location.search)){fromShare();renderAll()}else if(FIRST){save();setTimeout(welcome,500)}
-window.addEventListener('hashchange',()=>{if(/[#&]inv=/.test(location.hash)){fromInvite();return}if(/[#&]s=\d/.test(location.hash)){fromShare();renderAll()}});
+const FIRST=(()=>{try{return !localStorage.getItem(KEY)}catch(e){return false}})();S=load();ensureSelf(S);upgradeBots(S);S.apps.forEach(a=>{if(!a.rv){if(a.mine){a.q=3.6;a.rv={s:0,n:0};rvCalc(a)}else rvInit(a)}});save();initChart();renderAll();renderAcct();if(fromAdmin()){}else if(fromOwn()){}else if(/[#&]inv=/.test(location.hash)){fromInvite()}else if(/[#&?]s=\d/.test(location.hash+location.search)){fromShare();renderAll()}else if(FIRST){save();setTimeout(welcome,500)}
+window.addEventListener('hashchange',()=>{if(fromAdmin()||fromOwn())return;if(/[#&]inv=/.test(location.hash)){fromInvite();return}if(/[#&]s=\d/.test(location.hash)){fromShare();renderAll()}});
 }
 </script>
 </body>
