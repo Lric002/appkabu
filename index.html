@@ -815,7 +815,8 @@ b,h2,h3{color:#3e444b}
       <label for="lDesc">何のアプリ？（ひとこと）</label><input id="lDesc" maxlength="40" placeholder="例：友だちと時間割を見せ合う">
       <label for="lIc">アイコン（任意）</label><div class="icpick"><span class="ic" id="lIcPrev" style="width:56px;height:56px;font-size:22px;background:#c99a2e">?</span><div><label class="btn icbtn" for="lIc">写真・ファイルから選ぶ</label><input id="lIc" type="file" accept="image/*" hidden><small>カメラロールやファイルから。正方形に切り取ります</small></div></div>
       <p class="note">星は最初 ★3.0 から。遊んだ人のレビューで決まります（自己申告はありません）。</p>
-      <details class="opt"><summary>目論見書（任意・あと2問）</summary>
+      <details class="opt"><summary>目論見書（任意・あと3問）</summary>
+        <label for="lPride">いちばんこだわったところは？</label><input id="lPride" maxlength="40" placeholder="例：3タップで時間割を共有できる">
         <label for="lWho">誰向け？</label><input id="lWho" maxlength="30" placeholder="例：履修登録で迷う1年生">
         <label for="lNext">次に出す機能は？</label><input id="lNext" maxlength="30" placeholder="例：空きコマで友だちを探す">
         <p class="note">書かなくても上場できます。書くと目論見書が充実して、買われやすくなります。</p>
@@ -1293,7 +1294,7 @@ $('reset').onclick=()=>{if(timer)$('play').click();S=fresh();sel=0;save();show('
 $('lSec').innerHTML=SEC.map((s,i)=>`<option value="${i}">${s}</option>`).join('');
 $('listForm').onsubmit=e=>{e.preventDefault();if(S.myApp!=null)return;const FEE=feeNow();if(S.me.cash<FEE){toast(`上場料 ${fmt(FEE)}コインが足りません`);return}S.me.cash-=FEE;const full=listedN()>=LIST_MAX;
   const n=$('lName').value.trim()||'マイアプリ';const a=mkApp([n,$('lUniv').value.trim()||'〇〇大学','#c99a2e',n[0],+$('lSec').value,$('lDesc').value.trim()||'（説明なし）',3,0,3,.08,$('lPlat').value],S.apps.length,S.day+1);a.url=$('lUrl').value.trim();
-  a.mine=true;a.verified=true;if(S.inv){a.invited=true;a.founder=true}a.q=3.6;a.rv={s:0,n:0};rvCalc(a);if(pendIcon){a.img=pendIcon;pendIcon=null}const who=$('lWho').value.trim(),nx=$('lNext').value.trim();a.ex=['あなた',1,who||'（入力なし）','無料',[a.desc].concat(nx?['次に出す機能：'+nx]:[]),nx?`次は「${nx}」を出します。`:'上場しました！'];if(full){a.waiting=true;a.ipo=1e9}S.apps.push(a);S.myApp=a.id;news(full?`【上場申請】${a.name}（${a.univ}）が順番待ちに入りました`:`【上場予定】${a.name}（${a.univ}）が明日上場します`);save();renderAll();ipoCelebrate(a,full,FEE)};
+  a.mine=true;a.verified=true;if(S.inv){a.invited=true;a.founder=true}a.q=3.6;a.rv={s:0,n:0};rvCalc(a);if(pendIcon){a.img=pendIcon;pendIcon=null}const who=$('lWho').value.trim(),nx=$('lNext').value.trim(),pr=($('lPride')||{value:''}).value.trim();a.ex=['あなた',1,who||'（入力なし）','無料',[a.desc].concat(pr?['こだわり：'+pr]:[]).concat(nx?['次に出す機能：'+nx]:[]),nx?`次は「${nx}」を出します。`:'上場しました！'];if(full){a.waiting=true;a.ipo=1e9}S.apps.push(a);S.myApp=a.id;news(full?`【上場申請】${a.name}（${a.univ}）が順番待ちに入りました`:`【上場予定】${a.name}（${a.univ}）が明日上場します`);save();renderAll();ipoCelebrate(a,full,FEE)};
 $('copyPf').onclick=async()=>{const n=Object.keys(S.me.pos).map(id=>S.apps[id].name);const t=`学生アプリに投資中。総資産 ${fmt(value(S.me))}コイン\n持ち株：${n.join('・')||'まだなし'}\n#アプリ株式市場`;try{await navigator.clipboard.writeText(t);$('copyMsg').textContent='コピーしました'}catch(e){$('copyMsg').textContent=t}};
 
 /* ---------- 毎日ガチャ ---------- */
@@ -1676,17 +1677,17 @@ function fromInvite(){const m=(location.hash||'').match(/[#&]inv=([A-Za-z0-9_-]+
   <h3><em>${esc(v.n)}</em> を、<br>アプリ株式市場に上場しませんか</h3>
   ${v.m?`<div class="nt">「${esc(v.m)}」<small>アプリ株式市場 運営より</small></div>`:''}
   <ul><li><i>1</i><div>上場料 <b>0コイン</b>・<b>創業銘柄</b>バッジつき（招待枠）</div></li>
-  <li><i>2</i><div>名前とURLは<b>入力済み</b>。アイコンを選んで押すだけ、<b>約30秒</b></div></li>
+  <li><i>2</i><div>紹介は<b>あなたの言葉</b>で。名前・ひとこと・<b>こだわり</b>を書いて、アイコンを選ぶだけ（<b>1〜2分</b>）</div></li>
   <li><i>3</i><div>上場したら運営のインスタ・広告で<b>紹介</b>します。あなたのサイトには<b>株価バッジ</b>を貼れて、こちらにも人が来る<b>相互広報</b>です</div></li>
   <li><i>4</i><div>お金はかかりません。メールも聞きません。<b>いつでも取り下げOK</b></div></li></ul>
-  <button class="go1" id="invGo">${done?'自分の銘柄を見る':'上場の画面へ（約30秒）'}</button><button class="go2" id="invLater">まずは遊んでみる</button>
+  <button class="go1" id="invGo">${done?'自分の銘柄を見る':'上場の画面へ（1〜2分）'}</button><button class="go2" id="invLater">まずは遊んでみる</button>
   <p class="fine">コインは無料のゲーム内ポイントです。買う・換金する・人に渡すことはできません。</p></div>`;
  document.body.appendChild(X);try{SND.chance()}catch(e){}
  X.querySelector('#invLater').onclick=()=>X.remove();
  X.querySelector('#invGo').onclick=()=>{X.remove();show('me');if(done)return;
-  $('lName').value=v.n;$('lUrl').value=v.u;if(v.d)$('lDesc').value=v.d;$('lPlat').value=/apps\.apple\.com/.test(v.u)?'ios':'web';
-  renderDev&&renderDev();setTimeout(()=>{const f=$('listForm');f.scrollIntoView({block:'start'});['lName','lUrl','lDesc'].forEach(i=>$(i).classList.add('invHi'));const ic=document.querySelector('.icpick');ic&&ic.classList.add('invHi');setTimeout(()=>document.querySelectorAll('.invHi').forEach(e=>e.classList.remove('invHi')),4000)},80);
-  toast('名前とURLは入力済みです。アイコンを選んで「上場する」を押してください')};
+  renderDev&&renderDev();const dt=document.querySelector('#listForm details.opt');if(dt)dt.open=true;
+  setTimeout(()=>{const f=$('listForm');f.scrollIntoView({block:'start'});['lName','lDesc','lPride'].forEach(i=>$(i)&&$(i).classList.add('invHi'));setTimeout(()=>document.querySelectorAll('.invHi').forEach(e=>e.classList.remove('invHi')),4000)},80);
+  toast('アプリの紹介は、作ったあなたの言葉でどうぞ')};
  return true}
 const FIRST=(()=>{try{return !localStorage.getItem(KEY)}catch(e){return false}})();S=load();ensureSelf(S);S.apps.forEach(a=>{if(!a.rv){if(a.mine){a.q=3.6;a.rv={s:0,n:0};rvCalc(a)}else rvInit(a)}});save();initChart();renderAll();renderAcct();if(/[#&]inv=/.test(location.hash)){fromInvite()}else if(/[#&?]s=\d/.test(location.hash+location.search)){fromShare();renderAll()}else if(FIRST){save();setTimeout(welcome,500)}
 window.addEventListener('hashchange',()=>{if(/[#&]inv=/.test(location.hash)){fromInvite();return}if(/[#&]s=\d/.test(location.hash)){fromShare();renderAll()}});

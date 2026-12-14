@@ -30,8 +30,6 @@ h2 small{font-size:11.5px;color:var(--sub);font-weight:500}
 <div class="card">
  <label for="to">相手の呼び名 <em>*</em></label><input id="to" placeholder="例：@kei_dev / けいさん" maxlength="30">
  <label for="nm">アプリ名 <em>*</em></label><input id="nm" placeholder="例：時間割シェア" maxlength="20">
- <label for="url">アプリのURL <em>*</em></label><input id="url" placeholder="https://apps.apple.com/… または https://…">
- <label for="ds">何のアプリ？（ひとこと・任意）</label><input id="ds" placeholder="例：友だちと時間割を見せ合う" maxlength="40">
  <label for="lk">実際に使って良かったところ <em>*</em></label><textarea id="lk" maxlength="80" placeholder="例：空きコマが一目でわかって、友だちを誘いやすくなった"></textarea>
  <p class="hint">ここが一番大事です。触ってみた具体的な感想を1つ。招待画面にもそのまま「運営より」として出ます。</p>
  <label for="me">あなたの名前（任意）</label><input id="me" placeholder="空欄なら「アプリ株式市場を作っている者」" maxlength="20">
@@ -41,7 +39,7 @@ h2 small{font-size:11.5px;color:var(--sub);font-weight:500}
 
 <div id="res">
  <div class="card"><h2>招待リンク <button class="cp" data-c="o0">コピー</button></h2><div class="out" id="o0"></div>
-  <p class="hint">開くと、相手のアプリ名入りの「招待状」が出て、上場の画面は名前とURLが入力済みになります。招待枠は上場料0・創業銘柄バッジつきです。</p></div>
+  <p class="hint">開くと、相手のアプリ名入りの「招待状」が出て、上場の画面では、アプリ名・紹介・こだわりを相手が自分の言葉で書きます（入力済みにはしません）。招待枠は上場料0・創業銘柄バッジつきです。</p></div>
  <div class="card"><h2>① 最初のDM <small>X・インスタのDM</small> <button class="cp" data-c="o1">コピー</button></h2><div class="out" id="o1"></div></div>
  <div class="card"><h2>② 公開リプで声をかける版 <small>DMが閉じている人向け</small> <button class="cp" data-c="o2">コピー</button></h2><div class="out" id="o2"></div></div>
  <div class="card"><h2>③ OKをもらったあと <button class="cp" data-c="o3">コピー</button></h2><div class="out" id="o3"></div></div>
@@ -58,11 +56,10 @@ h2 small{font-size:11.5px;color:var(--sub);font-weight:500}
 const PUB='https://lric002.github.io/appkabu/';
 const $=id=>document.getElementById(id);
 const b64=s=>{const u=new TextEncoder().encode(s);let b='';u.forEach(c=>b+=String.fromCharCode(c));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
-$('mk').onclick=()=>{const to=$('to').value.trim(),nm=$('nm').value.trim(),url=$('url').value.trim(),ds=$('ds').value.trim(),lk=$('lk').value.trim().replace(/[。.]$/,''),me=$('me').value.trim();
- if(!to||!nm||!url||!lk){$('err').textContent='＊のついた項目を入れてください';return}
- if(!/^https:\/\//.test(url)){$('err').textContent='URLは https:// から入れてください';return}
+$('mk').onclick=()=>{const to=$('to').value.trim(),nm=$('nm').value.trim(),lk=$('lk').value.trim().replace(/[。.]$/,''),me=$('me').value.trim();
+ if(!to||!nm||!lk){$('err').textContent='＊のついた項目を入れてください';return}
  $('err').textContent='';
- const link=PUB+'#inv='+b64(JSON.stringify({n:nm,u:url,d:ds,m:lk,to}));
+ const link=PUB+'#inv='+b64(JSON.stringify({n:nm,m:lk,to}));
  const who=me?`アプリ株式市場を作っている${me}です`:'アプリ株式市場というゲームを作っている者です';
  const san=/さん$|様$/.test(to)?to:to+'さん';
  $('o0').textContent=link;
@@ -73,7 +70,7 @@ ${nm}を使ってみて、${lk}ところが本当に良くて、もっと多く�
 学生や個人開発のアプリに架空の株価がつき、遊ぶ人が「伸びそう」と思うアプリを無料のコインで買って応援するゲームを作っています。よければ${nm}を"上場"させてもらえませんか？
 
 ・上場料なし。招待枠なので「創業銘柄」バッジがつきます
-・名前とURLは入力済みのリンクを用意しました。アイコンを選んで押すだけ、30秒ほどです
+・紹介文は、こだわりを一番知っている${san}ご自身の言葉で書いてもらえたらうれしいです。名前・ひとこと・こだわりを書いてアイコンを選ぶだけ、1〜2分です
 ・上場したら、こちらのインスタや広告で${nm}を紹介します。${san}のサイトやXには株価バッジを貼れるので、お互いのユーザーを送り合う形にできたらうれしいです
 
 お金は一切かかりませんし、いつでも取り下げできます。アイコンや名前を紹介に使うのは、OKをいただいてからにします。
@@ -81,12 +78,12 @@ ${nm}を使ってみて、${lk}ところが本当に良くて、もっと多く�
 招待リンク：${link}
 
 興味がなければ、スルーしてもらって大丈夫です。`;
- $('o2').textContent=`${nm}、${lk}ところが本当に良いです。学生・個人開発のアプリに株価がつく「アプリ株式市場」を作っていて、ぜひ上場してほしいと思いました（無料・30秒）。詳しくDMしてもいいですか？`;
- $('o3').textContent=`ありがとうございます！ このリンクを開いて、アイコンを選んで「上場する」を押せば完了です（30秒ほど）。
+ $('o2').textContent=`${nm}、${lk}ところが本当に良いです。学生・個人開発のアプリに株価がつく「アプリ株式市場」を作っていて、ぜひ上場してほしいと思いました（無料・1〜2分）。詳しくDMしてもいいですか？`;
+ $('o3').textContent=`ありがとうございます！ このリンクを開いて、アプリの紹介とこだわりを書き、アイコンを選んで「上場を申請する」を押せば完了です（1〜2分）。
 ${link}
 
-上場したら${nm}の紹介投稿を作ります。使ってほしいスクショや紹介文があれば教えてください。投稿の前に一度見てもらってから出します。`;
- $('o4').textContent=`先日の件、念のため一度だけご連絡です。${nm}の${lk}ところ、やっぱり推したいと思っていて、気が向いたらこちらから30秒で上場できます。
+上場したら、書いてもらった紹介とこだわりをもとに${nm}の紹介投稿を作ります。使ってほしいスクショがあれば教えてください。投稿の前に一度見てもらってから出します。`;
+ $('o4').textContent=`先日の件、念のため一度だけご連絡です。${nm}の${lk}ところ、やっぱり推したいと思っていて、気が向いたらこちらから1〜2分で上場できます。
 ${link}
 返信は不要です。ご連絡はこれで最後にします。`;
  $('res').style.display='block';$('res').scrollIntoView({behavior:'smooth'})};
