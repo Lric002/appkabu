@@ -1,0 +1,9 @@
+{
+  "name": "appkabu",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "engine": "node scripts/build-engine.mjs site-src/mobile.html lib/engine.gen.js" },
+  "dependencies": { "postgres": "^3.4.5" },
+  "devDependencies": { "acorn": "^8.14.0", "acorn-walk": "^8.3.4", "@electric-sql/pglite": "^0.2.17" }
+}

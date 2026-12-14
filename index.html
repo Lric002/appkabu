@@ -3,7 +3,7 @@
 <head>
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.style.display="none"}}</script>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://itunes.apple.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'self' data: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://itunes.apple.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'self' data: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>アプリ株式市場｜学生アプリに株価がつく</title>
@@ -1094,6 +1094,7 @@ const cls=x=>x>0?'u':x<0?'d':'';
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const c01=x=>Math.max(0,Math.min(1,x));
 let S,sel=0;
+const API=location.hostname.endsWith('github.io')?null:'/api'; // 本番版では '/api'（サーバーと同期）。null のときは端末の中だけで動く
 
 /* ---------- model ---------- */
 function mkApp(a,id,day){return{id,code:String(1301+id*7),name:a[0],univ:a[1],color:a[2],mark:a[3],sec:a[4],desc:a[5],rating:a[6],reviews:a[7],q:a[6],rv:null,upd:a[8],growth:a[9],ctr:rnd(.08,.2),ipo:day,views:0,opens:0,flow:0,vol:0,mine:false,lastUpd:day,bars:[],plat:a[10]||'ios',url:URLS[a[0]]||'',speed:Math.round(rnd(60,98)),ver:[1,0],log:[],ex:EXTRA[a[0]]||null,br:BRAND[a[0]]||null,founder:id<LIST_MAX,verified:true}}
@@ -1617,14 +1618,14 @@ async function rushLoop(){const got=[];let n=0,gold=0,rb=0;$('gx').classList.add
  while(true){n++;bar.innerHTML=`<b>RUSH ${n}回目</b><span>獲得 ${got.reduce((t,x)=>t+x.q,0)}株</span>`;
   await tapWait(btn,2500);
   // 速い回転
-  const t=Math.random(),r=t<.08?'UR':t<.3?'SR':'R',q=(r==='UR'?3:r==='SR'?2:1)*gMult,a=pickStock(r);if(r==='SR')gold++;if(r==='UR')rb++;
+  const RP=API?G_PRE.rush[n-1]:null,t=Math.random(),r=RP?RP.r:t<.08?'UR':t<.3?'SR':'R',q=RP?RP.q:(r==='UR'?3:r==='SR'?2:1)*gMult,a=RP?S.apps[RP.id]:pickStock(r);if(r==='SR')gold++;if(r==='UR')rb++;
   frame('');for(const i of [0,1,2])roll(i,40);await sleep(450);for(const i of [0,2,1]){land(i,a);await sleep(160)}
   frame(r);fx('gFlash','go');(r==='R'?SND.ok:SND.gold)();if(r==='UR')SND.UR();buzz(r==='R'?40:[60,40,60]);confetti(r==='UR'?90:r==='SR'?50:20,r==='UR',true);
-  const h=S.me.pos[a.id]||{q:0,c:0};h.q+=q;h.c+=q*last(a);S.me.pos[a.id]=h;a.vol+=q;got.push({a,q,r});save();
+  if(!API){const h=S.me.pos[a.id]||{q:0,c:0};h.q+=q;h.c+=q*last(a);S.me.pos[a.id]=h;a.vol+=q}got.push({a,q,r});save();
   const pop=document.createElement('div');pop.className='rpop '+(r==='UR'?'rbc':r==='SR'?'gtext':'');pop.innerHTML=`+${q}株<small>${esc(a.name)}</small>`;$('gx').appendChild(pop);setTimeout(()=>pop.remove(),1200);const rn=document.createElement('div');rn.className='ren';rn.innerHTML=TL(n+'連!',n>=5?'rb':n>=3?'red':'gold',{size:34});document.querySelectorAll('#gx .ren').forEach(e=>e.remove());$('gx').appendChild(rn);
   await sleep(900);
   // 継続抽選
-  const cont=n<RUSH_MAX&&Math.random()<RUSH_CONT;
+  const cont=API?n<G_PRE.rush.length:(n<RUSH_MAX&&Math.random()<RUSH_CONT);
   if(cont){SND.ok();await cut('継 続','slam','gtext',650)}else{SND.ng();await cut(n>=RUSH_MAX?'完 走':'RUSH 終了','slam',n>=RUSH_MAX?'rbc':'',900);break}}
  btn.remove();bar.remove();document.querySelectorAll('#gx .ren').forEach(e=>e.remove());$('gx').classList.remove('rush');frame('');
  const tot=got.reduce((t,x)=>t+x.q,0);SND.rushend();
@@ -1632,7 +1633,7 @@ async function rushLoop(){const got=[];let n=0,gold=0,rb=0;$('gx').classList.add
   <div class="rsum"><div><span>継続</span><b>${n}回</b></div><div><span>金</span><b class="gtext">${gold}回</b></div><div><span>虹</span><b class="rbc">${rb}回</b></div><div><span>獲得</span><b>${tot}株</b></div></div>
   <ul class="rlist">${got.map(x=>`<li>${icon(x.a,24)}<span>${esc(x.a.name)}</span><b>+${x.q}株</b></li>`).join('')}</ul><div class="rtap">タップでとじる</div>`;
  $('gx').appendChild(ov);confetti(80,false,true);await tapWait(ov,6000);ov.remove();
- news(`【ガチャ】株RUSHが${n}回つづき、${tot}株ゲットしました`);save();return{n,tot}}
+ if(!API)news(`【ガチャ】株RUSHが${n}回つづき、${tot}株ゲットしました`);save();return{n,tot}}
 // 子ども向けの当たり文字
 const WIN={N:['当 り','gold',64,1],R:['大 当 り','gold',62,1],SR:['激熱<br>大当り','red',62,1],UR:['神<br>FEVER','rb',74,0]};
 
@@ -1719,9 +1720,10 @@ function planG(r){const lvl=RK.indexOf(r);return{
  promo:(lvl===2&&ch(.3))?'R':(lvl===3&&ch(.35))?'SR':null}}
 async function spin(){if(gBusy)return;const g=gs(),free=canFree();
  const BET=curBet(),useFree=free&&BET.m===1;gMult=useFree?1:BET.m;
- if(!useFree){if((!GOD()&&g.paid>=gMax())||S.me.cash<BET.c){gInfo();return}S.me.cash-=BET.c;if(!GOD())g.paid++}else if(!GOD())g.freeDay=S.day;
+ if(!useFree){if((!GOD()&&g.paid>=gMax())||S.me.cash<BET.c){gInfo();return}if(!API){S.me.cash-=BET.c;if(!GOD())g.paid++}}else if(!GOD()&&!API)g.freeDay=S.day;
+ if(API){gBusy=true;G_PRE=await gachaPre(BETS.indexOf(BET));gBusy=false;if(!G_PRE)return}
  gBusy=true;gFast=false;$('gCtl').style.display='none';$('gRes').classList.remove('on');resetStage();
- const r=rollR(),a=pickStock(r),q=GR[r].q*gMult,lvl=RK.indexOf(r),P=planG(r);
+const r=API?G_PRE.r:rollR(),a=API?S.apps[G_PRE.id]:pickStock(r),q=API?G_PRE.q:GR[r].q*gMult,lvl=RK.indexOf(r),P=planG(r);
  for(const i of [0,1,2])roll(i);SND.turn();await sleep(450);
  if(P.ippatsu){ // 一発告知：前触れなしで暗転→ファンファーレ
   await sleep(700);await blackout();candlePat(true);for(const i of [0,1,2])land(i,a);
@@ -1768,10 +1770,10 @@ async function spin(){if(gBusy)return;const g=gs(),free=canFree();
  confetti({N:40,R:70,SR:120,UR:200}[r],r==='UR',true);lines(r==='UR'?'rb':r==='SR'?'gold':'on');if(lvl>=2)$('gBoard').classList.add('hot');
  const w=WIN[r],wt=document.createElement('div');wt.className='win-t';wt.style.fontSize=w[2]+'px';wt.innerHTML=TL(w[0],w[1],{m:!!w[3]});$('gx').appendChild(wt);impact(wt.firstElementChild,w[1],lvl>=3?3:lvl>=1?2:1);
  mas(lvl>=2?'すごーい!!':'やったね!','wow');
- const h=S.me.pos[a.id]||{q:0,c:0};h.q+=q;h.c+=q*last(a);S.me.pos[a.id]=h;a.vol+=q;
+ if(!API){const h=S.me.pos[a.id]||{q:0,c:0};h.q+=q;h.c+=q*last(a);S.me.pos[a.id]=h;a.vol+=q}
  g.log.unshift({day:S.day,r,id:a.id,q});g.log=g.log.slice(0,30);if(lvl>=2)news(`【ガチャ】あなたが${GR[r].n}で ${a.name} を${q}株引きました`);save();
  await sleep(900);
- let rush=null;if(r==='UR'||(r==='SR'&&Math.random()<.4)){await sleep(500);document.querySelectorAll('#gx .win-t').forEach(e=>e.remove());await rushIntro();rush=await rushLoop()}
+ let rush=null;if(API?!!(G_PRE&&G_PRE.rush):(r==='UR'||(r==='SR'&&Math.random()<.4))){await sleep(500);document.querySelectorAll('#gx .win-t').forEach(e=>e.remove());await rushIntro();rush=await rushLoop()}
  $('gRes').innerHTML=`<span class="rr rr-${r}">${GR[r].n}</span><div class="rn">${icon(a,40)}<b>${esc(a.name)}</b></div>
   <div class="rq ${r==='UR'?'rbtext':''}"><span id="gQ">0</span><small>株 獲得</small></div>
   <div class="rv">いまの価値 <b id="gV">0</b> コイン（1株 ${fmt(last(a),1)}）・${esc(a.univ)}</div>${rush?`<div class="rv" style="color:#e5262e;font-weight:800;margin-top:4px">株RUSH ${rush.n}回つづいて +${rush.tot}株（保有に追加ずみ）</div>`:""}
@@ -1784,7 +1786,7 @@ async function spin(){if(gBusy)return;const g=gs(),free=canFree();
  renderAll()}
 function renderGcard(){const f=canFree(),g=gs();$('gcardSub').textContent=f?'きょうの無料1回が残っています':`無料は使用済み・コインであと${Math.max(0,gMax()-g.paid)}回`;const b=$('gcardBtn');b.textContent=f?'無料で回す':`${fmt(curBet().c)}コイン`;b.className='gb '+(f?'free':'used')}
 $('gcard').onclick=openGacha;
-/* 隠し無制限モードは本番では無し */
+/* 隠し無制限モードは本番では無し */$('gSpin').onclick=spin;$('gClose').onclick=closeGacha;
 $('gSkip').onclick=()=>{gFast=true};
 $('gMute').onclick=()=>{gMuted=!gMuted;$('gMute').textContent=gMuted?'音 OFF':'音 ON'};
 
@@ -1901,7 +1903,7 @@ function adminBox(a){if(!isAdmin()||!a.proxy)return'';return`<div class="admbx">
 function bindAdmin(a){const b=$('admCopy');if(!b)return;b.onclick=async()=>{const t=ownMsg(a);try{await navigator.clipboard.writeText(t);toast('案内文をコピーしました')}catch(e){openSheet(shd('案内文')+`<pre style="white-space:pre-wrap;font-size:13px">${esc(t)}</pre>`);bindSheet()}}}
 function fromAdmin(){const m=(location.hash||'').match(/[#&]admin=([A-Za-z0-9]{1,64})/);if(!m)return false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   if(m[1]==='off'){S.admin=false;save();renderAll();toast('一般アカウントに戻りました');return true}
-  (async()=>{let ok=false;try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('appkabu-admin|'+m[1]));ok=[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')===ADMIN_H}catch(e){}if(!ok){toast('このリンクは使えません');return}S.admin=true;save();renderAll();toast('運営モードになりました（この端末だけ）')})();return true}
+  (async()=>{let ok=false;try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('appkabu-admin|'+m[1]));ok=[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')===ADMIN_H}catch(e){}if(!ok){toast('このリンクは使えません');return}S.admin=true;S.adminKey=m[1];save();renderAll();toast('運営モードになりました（この端末だけ）')})();return true}
 function fromOwn(){const m=(location.hash||'').match(/[#&]own=([A-Za-z0-9_-]+)/);if(!m)return false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   let o=null;try{const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));const j=JSON.parse(new TextDecoder().decode(new Uint8Array([...b].map(c=>c.charCodeAt(0)))));if(j&&typeof j.n==='string')o={n:String(j.n).slice(0,20),u:String(j.u||'').slice(0,200),p:j.p==='ios'?'ios':'web',x:String(j.x||'').slice(0,30)}}catch(e){}if(!o){toast('リンクが壊れています');return true}
   let a=S.apps.find(x=>x.name===o.n&&!x.delisted);
@@ -1912,7 +1914,7 @@ async function shareStock(a){const up=chg(a)>=0,link=`${baseURL()}#s=${a.code}`;
   try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(t);toast('シェア文をコピーしました')}catch(e){openSheet(shd('シェア文')+`<pre style="white-space:pre-wrap;font-size:13px">${esc(t)}</pre>`);bindSheet()}}
 function fromShare(){const m=(location.hash||'').match(/[#&]s=(\d+)/)||(location.search||'').match(/[?&]s=(\d+)/);if(!m)return;
-  const a=S.apps.find(x=>x.code===m[1]&&!x.delisted&&S.day>=x.ipo);if(!a)return;S.gift=S.gift||{};
+  if(API){S.pendGift=m[1];return}const a=S.apps.find(x=>x.code===m[1]&&!x.delisted&&S.day>=x.ipo);if(!a)return;S.gift=S.gift||{};
   sel=a.id;a.views++;if(!S.gift[a.code]&&a.id!==S.myApp){S.gift[a.code]=1;const h=S.me.pos[a.id]||{q:0,c:0};h.q+=1;S.me.pos[a.id]=h;news(`【シェア特典】${a.name}を1株もらいました`);save();
     setTimeout(()=>{openSheet(shd('シェアから来た特典')+`<div style="text-align:center;padding:10px 0">${icon(a,64)}<p style="font-size:20px;font-weight:800;margin-top:10px">${esc(a.name)} を 1株 プレゼント</p><p class="note">株価 ${fmt(last(a),1)}。上がったら、あなたもシェアして友だちに配れます。</p></div><button class="go" data-x>受け取った</button>`);bindSheet()},400)}
   else save();try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
@@ -2044,7 +2046,67 @@ function liveTick(){if(document.hidden||!S)return;const ae=document.activeElemen
  liveNow=true;try{renderAll()}catch(e){}finally{liveNow=false}
  const fp=$('fPx');if(fp){fp.classList.remove('tickf');void fp.offsetWidth;fp.classList.add('tickf')}
  if(++liveTick.n%4===0)save()}
-liveTick.n=0;setInterval(liveTick,2500);
+liveTick.n=0;if(!API)setInterval(liveTick,2500);else setTimeout(apiBoot,0);
+/* ---------- サーバー同期（本番版だけ：API が設定されているとき） ---------- */
+let G_PRE=null,apiTok=null,apiBusy=0;
+function tokGet(){try{return localStorage.getItem('as_tok')}catch(e){return null}}
+async function apiFetch(path,opt={}){const h={'Content-Type':'application/json'};if(apiTok)h.Authorization='Bearer '+apiTok;if(opt.admin&&S.adminKey)h['X-Admin-Key']=S.adminKey;
+  const r=await fetch(API+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined,credentials:'same-origin',cache:'no-store'});
+  let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw new Error(d.error||'通信に失敗しました');return d}
+async function ensureTok(){apiTok=tokGet();if(apiTok)return;const d=await apiFetch('/user',{method:'POST'});apiTok=d.token;try{localStorage.setItem('as_tok',apiTok)}catch(e){}}
+function applyServer(d){if(!d)return;
+  if(d.market){const M=d.market;S.day=M.day;S.apps=M.apps;S.pending=M.pending||[];S.news=M.news||[];S.herd=M.herd;S.bots=(M.bots||[]).map(b=>({...b,pos:b.pos||{}}))}
+  if(d.user){const u=d.user;S.me=u.me;S.myApp=u.myApp;S.myRv=u.myRv||{};S.ga={...(S.ga||{}),...(u.ga||{}),log:(u.ga&&u.ga.log)||(S.ga&&S.ga.log)||[]};S.saveBonus=u.saveBonus||0;if(u.acct&&!S.acct)S.acct={k:u.acct.k,at:Date.now()}}
+  S.apps.forEach(a=>{a.mine=a.id===S.myApp});if(sel>=S.apps.length||!S.apps[sel])sel=0;save()}
+async function apiPost(op,b={},opt={}){apiBusy++;try{const d=await apiFetch('/act',{method:'POST',body:{op,...b},admin:op.startsWith('admin.')});applyServer(d);return d.result||{}}finally{apiBusy--}}
+async function apiPull(full){try{if(full){const d=await apiFetch('/state');applyServer(d);renderAll();renderAcct();return}
+  const d=await apiFetch('/state?lite=1'),L=d.lite;if(!L)return;
+  if(L.day!==S.day||L.n!==S.apps.length){return apiPull(true)}
+  for(const id in L.bars){const a=S.apps[id];if(!a)continue;const nb=L.bars[id];const B=a.bars;
+    if(B.length&&nb.length&&B[B.length-1].t===nb[nb.length-1].t){B[B.length-1]=nb[nb.length-1]}else return apiPull(true)}
+  if(L.news&&L.news.length&&(!S.news[0]||L.news[0].t!==S.news[0].t)){const seen=new Set(S.news.slice(0,30).map(n=>n.t));S.news=L.news.filter(n=>!seen.has(n.t)).concat(S.news).slice(0,60)}
+  liveNow=true;try{renderAll()}catch(e){}finally{liveNow=false}const fp=$('fPx');if(fp){fp.classList.remove('tickf');void fp.offsetWidth;fp.classList.add('tickf')}save()}catch(e){}}
+async function gachaPre(bi){try{const r=await apiPost('gacha',{bet:bi});return r.gacha||null}catch(e){toast(e.message);return null}}
+async function apiBoot(){
+  ['play','next','plus','reset'].forEach(id=>{const e=$(id);if(e)e.style.display='none'});
+  try{await ensureTok();await apiPull(true);if(S.pendGift){const c=S.pendGift;S.pendGift=null;const a=S.apps.find(x=>x.code===c);if(a){sel=a.id;try{const r=await apiPost('gift',{code:c});if(r.gift)toast(`シェア特典：${a.name}を1株もらいました`)}catch(e){}renderAll()}}}catch(e){console.error('apiBoot',e);toast('サーバーにつながりませんでした。時間をおいて開き直してください')}
+  setInterval(()=>{if(document.hidden||apiBusy)return;const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
+    if($('gx').classList.contains('on')||$('sheet').classList.contains('on')||$('saveX')||$('ipoX')||$('invX')||$('saveFx'))return;apiPull(false)},15000);
+  // 売買
+  const _buy=buy;buy=function(a,sd){_buy(a,sd);const B=$('sheetBody');
+    $('doIt').onclick=async()=>{const n=Math.max(1,Math.floor(+$('qty').value||0)),back=pfRet;$('doIt').disabled=true;
+      try{const r=await apiPost('trade',{id:a.id,q:sd*n});const F=r.fill;closeSheet();renderAll();
+        toast(`${a.name} を ${n}株 ${sd>0?'買いました':'売りました'}（平均 ${fmt(F.avg,1)}）／あなたの${sd>0?'買い':'売り'}で株価 ${F.r>=0?'+':''}${(F.r*100).toFixed(2)}%`);flashPx(F.r);
+        if(back)setTimeout(openPF,250);if(sd>0)setTimeout(()=>nudge('hold'),1200)}catch(e){$('tmsg').textContent=e.message;$('doIt').disabled=false}}};
+  // レビュー・アプリ紹介
+  const _detail=detail;detail=function(a){_detail(a);$('sheetBody').querySelectorAll('[data-rv]').forEach(b=>b.onclick=async()=>{const n=+b.dataset.rv;try{await apiPost('review',{id:a.id,n});toast(`★${n}をつけました`);detail(S.apps[a.id]);renderAll()}catch(e){toast(e.message)}})};
+  // マイページ（自社株買い・お知らせ）
+  const _rd=renderDev;renderDev=function(){_rd();
+    if($('bbBtn'))$('bbBtn').onclick=async()=>{try{await apiPost('buyback',{amt:+$('bbAmt').value||0});renderAll();toast('自社株買いを発表しました')}catch(e){$('bbMsg').textContent=e.message}};
+    if($('devUpd'))$('devUpd').onclick=async()=>{try{await apiPost('update');renderAll();toast('株主に通知しました')}catch(e){toast(e.message)}};
+    if($('pBtn'))$('pBtn').onclick=async()=>{const u=$('pUrl').value.trim(),x=$('pX').value.trim(),n=$('pName').value.trim();if(!$('pOk').checked){toast('本人から「OK」の返事をもらってから上場してください');return}
+      try{const r=await apiPost('admin.proxy',{name:n,url:u,devX:x,ok:true,plat:(guessFromURL(u)||{}).plat||'web'});['pUrl','pName','pX'].forEach(i=>$(i).value='');$('pOk').checked=false;renderAll();
+        const a=S.apps[r.app];openSheet(shd('代行上場しました')+`<p class="note">本人に送るオーナーコードです（14日間・1回だけ有効）。</p><div class="admbx"><div class="kv2"><span>オーナーコード</span><b class="num">${esc(r.code)}</b></div><button class="pri" id="admCopy2">コードつきの案内文をコピー</button></div>`);bindSheet();
+        $('admCopy2').onclick=async()=>{const t=ownMsg(a).replace(ownCode(a),r.code);try{await navigator.clipboard.writeText(t);toast('案内文をコピーしました')}catch(e){openSheet(shd('案内文')+`<pre style="white-space:pre-wrap;font-size:13px">${esc(t)}</pre>`);bindSheet()}}}catch(e){toast(e.message)}}};
+  // 運営：コードを発行し直す
+  adminBox=function(a){if(!isAdmin()||!a.proxy)return'';return`<div class="admbx"><b>運営だけに表示</b><p class="note">オーナーコードは発行のたびに新しくなります（14日間・1回だけ）。</p><button class="pri" id="admCopy">コードを発行して案内文をコピー</button></div>`};
+  bindAdmin=function(a){const b=$('admCopy');if(!b)return;b.onclick=async()=>{try{const r=await apiPost('admin.code',{id:a.id});const t=ownMsg(a).replace(ownCode(a),r.code);
+    try{await navigator.clipboard.writeText(t);toast('新しいコード '+r.code+' の案内文をコピーしました')}catch(e){openSheet(shd('案内文')+`<pre style="white-space:pre-wrap;font-size:13px">${esc(t)}</pre>`);bindSheet()}}catch(e){toast(e.message)}}};
+  // オーナーコード
+  const _cs=claimSheet;claimSheet=function(a,pre=''){_cs(a,pre);$('ocGo').onclick=async()=>{const t=$('ocIn').value;
+    const go=async()=>{try{const r=await apiPost('claim',{code:t});closeSheet();renderAll();try{ipoCelebrate(S.apps[r.owner],false,0)}catch(e){toast('オーナーになりました')}}catch(e){if($('ocMsg'))$('ocMsg').textContent=e.message;else toast(e.message)}};
+    if(!acctOf()){closeSheet();nudge('list',{name:'あなたのアプリ'},()=>setTimeout(go,300));return}go()}};
+  // 記録の保存
+  const _ds=doSave;doSave=async function(k,cb){try{await apiPost('save',{k})}catch(e){}return _ds(k,cb)};
+  // 上場
+  $('listForm').onsubmit=async e=>{e.preventDefault();if(S.myApp!=null)return;if(!acctOf()){nudge('list',{name:$('lName').value.trim()},()=>setTimeout(()=>$('listForm').requestSubmit(),200));return}
+    const pr=($('lPride')||{value:''}).value;
+    try{const r=await apiPost('list',{name:$('lName').value,univ:$('lUniv').value,url:$('lUrl').value,desc:$('lDesc').value,sec:+$('lSec').value,plat:$('lPlat').value,who:$('lWho').value,next:$('lNext').value,pride:pr,img:pendIcon,og:pendOg});
+      pendIcon=null;pendOg=null;renderAll();ipoCelebrate(S.apps[r.listed],r.full,r.fee)}catch(err){toast(err.message)}};
+  // アイコン・リンク画像
+  document.addEventListener('change',async e=>{const id=e.target&&e.target.id;if(id!=='myIc'&&id!=='myOg')return;e.stopImmediatePropagation();const f=e.target.files[0];e.target.value='';
+    try{const data=id==='myIc'?await readIcon(f):await readOg(f);await apiPost('image',{kind:id==='myIc'?'img':'og',data});renderAll();toast(id==='myIc'?'アイコンを変えました':'リンク画像を変えました')}catch(err){toast(err.message||err)}},true);
+}
 const FIRST=(()=>{try{return !localStorage.getItem(KEY)}catch(e){return false}})();S=load();ensureSelf(S);upgradeBots(S);S.apps.forEach(a=>{if(!a.rv){if(a.mine){a.q=3.6;a.rv={s:0,n:0};rvCalc(a)}else rvInit(a)}});save();initChart();renderAll();renderAcct();if(fromAdmin()){}else if(fromOwn()){}else if(/[#&]inv=/.test(location.hash)){fromInvite()}else if(/[#&?]s=\d/.test(location.hash+location.search)){fromShare();renderAll()}else if(FIRST){save();setTimeout(welcome,500)}
 window.addEventListener('hashchange',()=>{if(fromAdmin()||fromOwn())return;if(/[#&]inv=/.test(location.hash)){fromInvite();return}if(/[#&]s=\d/.test(location.hash)){fromShare();renderAll()}});
 }
