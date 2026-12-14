@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; img-src 'self' data:">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>上場の招待リンクを作る｜アプリ株式市場</title>
+<style>
+:root{--f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;--ink:#1c2733;--sub:#6b7785;--line:#e3e7eb;--ac:#e5605f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.55 var(--f);color:var(--ink);background:#f2f4f6;max-width:560px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:20px;font-weight:800}h1 small{display:block;font-size:12.5px;color:var(--sub);font-weight:500;margin-top:2px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-top:14px}
+label{display:block;font-size:12.5px;color:var(--sub);margin:12px 0 4px;font-weight:700}label:first-child{margin-top:0}
+label em{color:var(--ac);font-style:normal}
+input,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fbfcfd}
+textarea{min-height:64px;resize:vertical}
+.hint{font-size:12px;color:var(--sub);margin-top:4px}
+button{font:inherit;border:0;cursor:pointer}
+.mk{display:block;width:100%;margin-top:16px;padding:14px 0;border-radius:12px;background:#0a1324;color:#f4d36b;font-weight:800;font-size:16px}
+h2{font-size:15px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+h2 small{font-size:11.5px;color:var(--sub);font-weight:500}
+.out{white-space:pre-wrap;word-break:break-all;font-size:14px;line-height:1.7;background:#f7f8fa;border-radius:10px;padding:12px;margin-top:8px}
+.cp{padding:7px 14px;border-radius:16px;background:var(--ac);color:#fff;font-size:13px;font-weight:700}
+.cp.ok{background:#22b14c}
+.rule{font-size:12.5px;color:var(--sub);line-height:1.7}.rule li{margin-left:1.2em}
+#res{display:none}
+</style></head><body>
+<h1>上場の招待リンクを作る<small>アプリ株式市場 運営用。入力した内容はこの画面の中だけで使い、どこにも送りません。</small></h1>
+
+<div class="card">
+ <label for="to">相手の呼び名 <em>*</em></label><input id="to" placeholder="例：@kei_dev / けいさん" maxlength="30">
+ <label for="nm">アプリ名 <em>*</em></label><input id="nm" placeholder="例：時間割シェア" maxlength="20">
+ <label for="url">アプリのURL <em>*</em></label><input id="url" placeholder="https://apps.apple.com/… または https://…">
+ <label for="ds">何のアプリ？（ひとこと・任意）</label><input id="ds" placeholder="例：友だちと時間割を見せ合う" maxlength="40">
+ <label for="lk">実際に使って良かったところ <em>*</em></label><textarea id="lk" maxlength="80" placeholder="例：空きコマが一目でわかって、友だちを誘いやすくなった"></textarea>
+ <p class="hint">ここが一番大事です。触ってみた具体的な感想を1つ。招待画面にもそのまま「運営より」として出ます。</p>
+ <label for="me">あなたの名前（任意）</label><input id="me" placeholder="空欄なら「アプリ株式市場を作っている者」" maxlength="20">
+ <button class="mk" id="mk">招待リンクと文面を作る</button>
+ <p class="hint" id="err" style="color:var(--ac)"></p>
+</div>
+
+<div id="res">
+ <div class="card"><h2>招待リンク <button class="cp" data-c="o0">コピー</button></h2><div class="out" id="o0"></div>
+  <p class="hint">開くと、相手のアプリ名入りの「招待状」が出て、上場の画面は名前とURLが入力済みになります。招待枠は上場料0・創業銘柄バッジつきです。</p></div>
+ <div class="card"><h2>① 最初のDM <small>X・インスタのDM</small> <button class="cp" data-c="o1">コピー</button></h2><div class="out" id="o1"></div></div>
+ <div class="card"><h2>② 公開リプで声をかける版 <small>DMが閉じている人向け</small> <button class="cp" data-c="o2">コピー</button></h2><div class="out" id="o2"></div></div>
+ <div class="card"><h2>③ OKをもらったあと <button class="cp" data-c="o3">コピー</button></h2><div class="out" id="o3"></div></div>
+ <div class="card"><h2>④ 返事がないとき（1週間後に1回だけ） <button class="cp" data-c="o4">コピー</button></h2><div class="out" id="o4"></div></div>
+ <div class="card rule"><b>送るときのルール</b><ul>
+  <li>コピペの一斉送信はしない。「良かったところ」は毎回その人のアプリを実際に触って書く。</li>
+  <li>1日に送るのは数人まで。返事がなくても催促は④の1回だけ。</li>
+  <li>アイコン・スクショ・名前を紹介に使うのは、OKをもらってから。投稿前に本人に見てもらう。</li>
+  <li>「必ず伸びる」「儲かる」など約束はしない。コインはゲーム内の無料ポイントで、お金にはならない。</li>
+ </ul></div>
+</div>
+
+<script>
+const PUB='https://lric002.github.io/appkabu/';
+const $=id=>document.getElementById(id);
+const b64=s=>{const u=new TextEncoder().encode(s);let b='';u.forEach(c=>b+=String.fromCharCode(c));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+$('mk').onclick=()=>{const to=$('to').value.trim(),nm=$('nm').value.trim(),url=$('url').value.trim(),ds=$('ds').value.trim(),lk=$('lk').value.trim().replace(/[。.]$/,''),me=$('me').value.trim();
+ if(!to||!nm||!url||!lk){$('err').textContent='＊のついた項目を入れてください';return}
+ if(!/^https:\/\//.test(url)){$('err').textContent='URLは https:// から入れてください';return}
+ $('err').textContent='';
+ const link=PUB+'#inv='+b64(JSON.stringify({n:nm,u:url,d:ds,m:lk,to}));
+ const who=me?`アプリ株式市場を作っている${me}です`:'アプリ株式市場というゲームを作っている者です';
+ const san=/さん$|様$/.test(to)?to:to+'さん';
+ $('o0').textContent=link;
+ $('o1').textContent=`${san}、突然のDMすみません。${who}。
+
+${nm}を使ってみて、${lk}ところが本当に良くて、もっと多くの人に知ってほしいと思って連絡しました。
+
+学生や個人開発のアプリに架空の株価がつき、遊ぶ人が「伸びそう」と思うアプリを無料のコインで買って応援するゲームを作っています。よければ${nm}を"上場"させてもらえませんか？
+
+・上場料なし。招待枠なので「創業銘柄」バッジがつきます
+・名前とURLは入力済みのリンクを用意しました。アイコンを選んで押すだけ、30秒ほどです
+・上場したら、こちらのインスタや広告で${nm}を紹介します。${san}のサイトやXには株価バッジを貼れるので、お互いのユーザーを送り合う形にできたらうれしいです
+
+お金は一切かかりませんし、いつでも取り下げできます。アイコンや名前を紹介に使うのは、OKをいただいてからにします。
+
+招待リンク：${link}
+
+興味がなければ、スルーしてもらって大丈夫です。`;
+ $('o2').textContent=`${nm}、${lk}ところが本当に良いです。学生・個人開発のアプリに株価がつく「アプリ株式市場」を作っていて、ぜひ上場してほしいと思いました（無料・30秒）。詳しくDMしてもいいですか？`;
+ $('o3').textContent=`ありがとうございます！ このリンクを開いて、アイコンを選んで「上場する」を押せば完了です（30秒ほど）。
+${link}
+
+上場したら${nm}の紹介投稿を作ります。使ってほしいスクショや紹介文があれば教えてください。投稿の前に一度見てもらってから出します。`;
+ $('o4').textContent=`先日の件、念のため一度だけご連絡です。${nm}の${lk}ところ、やっぱり推したいと思っていて、気が向いたらこちらから30秒で上場できます。
+${link}
+返信は不要です。ご連絡はこれで最後にします。`;
+ $('res').style.display='block';$('res').scrollIntoView({behavior:'smooth'})};
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{const t=$(b.dataset.c).textContent;try{await navigator.clipboard.writeText(t);b.textContent='コピーしました';b.classList.add('ok');setTimeout(()=>{b.textContent='コピー';b.classList.remove('ok')},1500)}catch(e){const r=document.createRange();r.selectNodeContents($(b.dataset.c));const s=getSelection();s.removeAllRanges();s.addRange(r)}});
+</script>
+</body></html>

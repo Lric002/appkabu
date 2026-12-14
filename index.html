@@ -676,6 +676,26 @@ b,h2,h3{color:#3e444b}
 @keyframes fidp{50%{transform:scale(.9);opacity:.6}}
 #saveFx p{margin-top:10px;font-size:14px;font-weight:700}#saveFx small{display:block;margin-top:3px;font-size:12px;color:#e5605f;font-weight:800}
 .pkBtn{margin:4px 0 8px}
+
+/* ---------- 上場の招待状 ---------- */
+#invX{position:fixed;inset:0;z-index:72;max-width:480px;margin:0 auto;background:radial-gradient(circle at 50% 20%,#1f3566,#0a1324 70%);color:#fff;overflow-y:auto;animation:svf .25s}
+#invX .in{position:relative;margin:14px;border:4px solid #f4d36b;border-radius:24px;padding:26px 20px 22px;box-shadow:0 0 30px rgba(244,211,107,.35)}
+#invX .lb{display:inline-block;font:800 12px var(--f);letter-spacing:.3em;color:#0a1324;background:#f4d36b;border-radius:12px;padding:3px 12px}
+#invX .ap{display:flex;gap:12px;align-items:center;margin-top:16px}
+#invX .ap .ic0{width:56px;height:56px;border-radius:14px;background:#c99a2e;display:grid;place-items:center;font:900 26px var(--f);box-shadow:0 0 0 3px #fff}
+#invX h3{font:900 23px/1.4 "Hiragino Mincho ProN","Noto Serif JP",serif;margin-top:14px;letter-spacing:.02em}
+#invX h3,#invX .ap b,#invX li div{color:#fff!important}
+#invX h3 em{font-style:normal;color:#f4d36b}
+#invX .nt{margin-top:14px;padding:12px 14px;border-left:3px solid #f4d36b;background:rgba(255,255,255,.07);border-radius:0 10px 10px 0;font-size:14px;line-height:1.7}
+#invX .nt small{display:block;margin-top:4px;color:#aab4c0;font-size:11.5px}
+#invX ul{list-style:none;margin-top:16px;display:grid;gap:9px}
+#invX li{display:flex;gap:10px;font-size:13.5px;line-height:1.5}#invX li b{color:#f4d36b}
+#invX li b,#invX h3 em{color:#f4d36b!important}
+#invX li i{flex:none;width:22px;height:22px;border-radius:50%;background:#f4d36b;color:#0a1324;font:900 12px/22px var(--f);text-align:center;font-style:normal}
+#invX .go1{display:block;width:100%;margin-top:20px;padding:16px 0;border-radius:28px;background:linear-gradient(#ff6b6b,#e5262e);color:#fff;font-size:17px;font-weight:800;box-shadow:0 4px 0 #8a0000}
+#invX .go2{display:block;margin:14px auto 0;font-size:13px;color:#cfd6dd}
+#invX .fine{margin-top:14px;font-size:11.5px;color:#8f9aa8;line-height:1.6;text-align:center}
+.invHi{box-shadow:0 0 0 3px #f4d36b!important;border-radius:12px}
 </style>
 </head>
 <body>
@@ -1273,7 +1293,7 @@ $('reset').onclick=()=>{if(timer)$('play').click();S=fresh();sel=0;save();show('
 $('lSec').innerHTML=SEC.map((s,i)=>`<option value="${i}">${s}</option>`).join('');
 $('listForm').onsubmit=e=>{e.preventDefault();if(S.myApp!=null)return;const FEE=feeNow();if(S.me.cash<FEE){toast(`上場料 ${fmt(FEE)}コインが足りません`);return}S.me.cash-=FEE;const full=listedN()>=LIST_MAX;
   const n=$('lName').value.trim()||'マイアプリ';const a=mkApp([n,$('lUniv').value.trim()||'〇〇大学','#c99a2e',n[0],+$('lSec').value,$('lDesc').value.trim()||'（説明なし）',3,0,3,.08,$('lPlat').value],S.apps.length,S.day+1);a.url=$('lUrl').value.trim();
-  a.mine=true;a.verified=true;a.q=3.6;a.rv={s:0,n:0};rvCalc(a);if(pendIcon){a.img=pendIcon;pendIcon=null}const who=$('lWho').value.trim(),nx=$('lNext').value.trim();a.ex=['あなた',1,who||'（入力なし）','無料',[a.desc].concat(nx?['次に出す機能：'+nx]:[]),nx?`次は「${nx}」を出します。`:'上場しました！'];if(full){a.waiting=true;a.ipo=1e9}S.apps.push(a);S.myApp=a.id;news(full?`【上場申請】${a.name}（${a.univ}）が順番待ちに入りました`:`【上場予定】${a.name}（${a.univ}）が明日上場します`);save();renderAll();ipoCelebrate(a,full,FEE)};
+  a.mine=true;a.verified=true;if(S.inv){a.invited=true;a.founder=true}a.q=3.6;a.rv={s:0,n:0};rvCalc(a);if(pendIcon){a.img=pendIcon;pendIcon=null}const who=$('lWho').value.trim(),nx=$('lNext').value.trim();a.ex=['あなた',1,who||'（入力なし）','無料',[a.desc].concat(nx?['次に出す機能：'+nx]:[]),nx?`次は「${nx}」を出します。`:'上場しました！'];if(full){a.waiting=true;a.ipo=1e9}S.apps.push(a);S.myApp=a.id;news(full?`【上場申請】${a.name}（${a.univ}）が順番待ちに入りました`:`【上場予定】${a.name}（${a.univ}）が明日上場します`);save();renderAll();ipoCelebrate(a,full,FEE)};
 $('copyPf').onclick=async()=>{const n=Object.keys(S.me.pos).map(id=>S.apps[id].name);const t=`学生アプリに投資中。総資産 ${fmt(value(S.me))}コイン\n持ち株：${n.join('・')||'まだなし'}\n#アプリ株式市場`;try{await navigator.clipboard.writeText(t);$('copyMsg').textContent='コピーしました'}catch(e){$('copyMsg').textContent=t}};
 
 /* ---------- 毎日ガチャ ---------- */
@@ -1550,7 +1570,7 @@ function ensureSelf(st){if(st.apps.some(a=>a.name===SELF[0]))return;const prev=S
  stepApp(a,st.day,true);a.lastUpd=st.day;a.log=[{v:'1.0',day:st.day,n:'上場しました（URLを貼るだけ・7操作）'}];st.apps.push(a);
  st.news.unshift({day:st.day,t:'【新規上場】アプリ株式市場が、アプリ株式市場に上場しました',id:a.id});S=prev}
 /* ---------- 参入障壁を下げる ---------- */
-function feeNow(){return S.apps.length<LIST_MAX?0:LIST_FEE}
+function feeNow(){return(S.inv||S.apps.length<LIST_MAX)?0:LIST_FEE}
 const PUB='https://lric002.github.io/appkabu/';
 function baseURL(){const h=location.href.split('#')[0];return /^https:\/\//.test(h)&&!/usercontent|sandbox|blob:/.test(h)?h:PUB}
 function guessFromURL(u){let x;try{x=new URL(u)}catch(e){return null}
@@ -1646,8 +1666,30 @@ document.querySelectorAll('[data-acct]').forEach(b=>b.onclick=()=>doSave(b.datas
 function welcome(){openSheet(shd('ようこそアプリ株式市場へ')+`<div style="padding:4px 0 6px"><p style="font-size:20px;font-weight:800">登録なしでいつでもトレード</p>
   <p style="margin-top:8px;font-size:15px;line-height:1.6">伸びそうなアプリを買って応援！<br>勝ったお金で再投資！</p>
   <ul class="f" style="margin-top:10px;padding-left:1.3em"><li>コインは無料</li><li>毎日500コインと、無料ガチャ1回</li></ul></div><button class="go" data-x>はじめる</button>`);bindSheet()}
-const FIRST=(()=>{try{return !localStorage.getItem(KEY)}catch(e){return false}})();S=load();ensureSelf(S);S.apps.forEach(a=>{if(!a.rv){if(a.mine){a.q=3.6;a.rv={s:0,n:0};rvCalc(a)}else rvInit(a)}});save();initChart();renderAll();renderAcct();if(/[#&?]s=\d/.test(location.hash+location.search)){fromShare();renderAll()}else if(FIRST){save();setTimeout(welcome,500)}
-window.addEventListener('hashchange',()=>{if(/[#&]s=\d/.test(location.hash)){fromShare();renderAll()}});
+/* ---------- 上場の招待状（#inv=） ---------- */
+function invDecode(t){try{const b=atob(t.replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array([...b].map(c=>c.charCodeAt(0)));const o=JSON.parse(new TextDecoder().decode(u));if(!o||typeof o.n!=='string')return null;
+ const cut=(v,k)=>String(v||'').slice(0,k);const url=cut(o.u,200);return{n:cut(o.n,20),u:/^https:\/\//.test(url)?url:'',d:cut(o.d,40),m:cut(o.m,80),to:cut(o.to,30)}}catch(e){return null}}
+function fromInvite(){const m=(location.hash||'').match(/[#&]inv=([A-Za-z0-9_-]+)/);if(!m)return false;const v=invDecode(m[1]);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(!v)return false;
+ S.inv=v;save();try{closeSheet()}catch(e){}const old=$('invX');if(old)old.remove();const X=document.createElement('div');X.id='invX';const done=S.myApp!=null;
+ X.innerHTML=`<div class="in"><span class="lb">招待状</span>
+  <div class="ap"><span class="ic0">${esc(v.n[0]||'?')}</span><div><b style="font-size:18px">${esc(v.n)}</b>${v.to?`<small style="display:block;color:#aab4c0;font-size:12px">${esc(v.to)} さんへ</small>`:''}</div></div>
+  <h3><em>${esc(v.n)}</em> を、<br>アプリ株式市場に上場しませんか</h3>
+  ${v.m?`<div class="nt">「${esc(v.m)}」<small>アプリ株式市場 運営より</small></div>`:''}
+  <ul><li><i>1</i><div>上場料 <b>0コイン</b>・<b>創業銘柄</b>バッジつき（招待枠）</div></li>
+  <li><i>2</i><div>名前とURLは<b>入力済み</b>。アイコンを選んで押すだけ、<b>約30秒</b></div></li>
+  <li><i>3</i><div>上場したら運営のインスタ・広告で<b>紹介</b>します。あなたのサイトには<b>株価バッジ</b>を貼れて、こちらにも人が来る<b>相互広報</b>です</div></li>
+  <li><i>4</i><div>お金はかかりません。メールも聞きません。<b>いつでも取り下げOK</b></div></li></ul>
+  <button class="go1" id="invGo">${done?'自分の銘柄を見る':'上場の画面へ（約30秒）'}</button><button class="go2" id="invLater">まずは遊んでみる</button>
+  <p class="fine">コインは無料のゲーム内ポイントです。買う・換金する・人に渡すことはできません。</p></div>`;
+ document.body.appendChild(X);try{SND.chance()}catch(e){}
+ X.querySelector('#invLater').onclick=()=>X.remove();
+ X.querySelector('#invGo').onclick=()=>{X.remove();show('me');if(done)return;
+  $('lName').value=v.n;$('lUrl').value=v.u;if(v.d)$('lDesc').value=v.d;$('lPlat').value=/apps\.apple\.com/.test(v.u)?'ios':'web';
+  renderDev&&renderDev();setTimeout(()=>{const f=$('listForm');f.scrollIntoView({block:'start'});['lName','lUrl','lDesc'].forEach(i=>$(i).classList.add('invHi'));const ic=document.querySelector('.icpick');ic&&ic.classList.add('invHi');setTimeout(()=>document.querySelectorAll('.invHi').forEach(e=>e.classList.remove('invHi')),4000)},80);
+  toast('名前とURLは入力済みです。アイコンを選んで「上場する」を押してください')};
+ return true}
+const FIRST=(()=>{try{return !localStorage.getItem(KEY)}catch(e){return false}})();S=load();ensureSelf(S);S.apps.forEach(a=>{if(!a.rv){if(a.mine){a.q=3.6;a.rv={s:0,n:0};rvCalc(a)}else rvInit(a)}});save();initChart();renderAll();renderAcct();if(/[#&]inv=/.test(location.hash)){fromInvite()}else if(/[#&?]s=\d/.test(location.hash+location.search)){fromShare();renderAll()}else if(FIRST){save();setTimeout(welcome,500)}
+window.addEventListener('hashchange',()=>{if(/[#&]inv=/.test(location.hash)){fromInvite();return}if(/[#&]s=\d/.test(location.hash)){fromShare();renderAll()}});
 }
 </script>
 </body>
