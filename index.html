@@ -202,6 +202,7 @@ details.opt{margin-top:10px;border-top:1px solid #eceef1;padding-top:8px}details
 .pri{width:100%;background:var(--ink);color:#fff;font-weight:700;padding:12px 0;border-radius:8px;margin-top:14px}
 .pri:disabled{opacity:.35}
 .plays{font-size:12px;color:var(--sub,#6b7280);text-align:center;margin:6px 0 2px}
+.posi{border-bottom:1px solid var(--line)}.posi .row{border-bottom:0}.posi .pfbt{margin:0 0 10px;grid-template-columns:1fr 1fr}
 .t2{width:100%;border-collapse:collapse;font-size:13px}
 .t2 td{padding:7px 0;border-bottom:1px solid var(--line)}
 .t2 td:last-child{text-align:right;font-family:var(--f);font-weight:600}
@@ -1413,8 +1414,8 @@ function renderAll(path){try{renderAcct()}catch(e){}
   // positions
   const P=Object.entries(S.me.pos);
   $('posSum').textContent=`現金 ${fmt(S.me.cash)}コイン`;
-  $('pos').innerHTML=P.length?P.map(([id,h])=>{const x=S.apps[id],p=h.q*last(x)-h.c;return`<button class="row" data-id="${id}">${icon(x)}<div class="nm"><b>${esc(x.name)}</b><small>${h.q}株・平均 ${fmt(h.c/h.q,1)}・いま ${fmt(last(x),1)}</small></div><div class="r"><b class="${cls(p)}">${p>=0?'+':''}${fmt(p)}</b><span class="chip ${cls(p)}">${pct(p/h.c)}</span></div></button>`}).join(''):'<p class="empty">まだ株を持っていません。ホームで銘柄を選んで「この銘柄を買う」。</p>';
-  bindRows($('pos'));
+  $('pos').innerHTML=P.length?P.map(([id,h])=>{const x=S.apps[id],p=h.q*last(x)-h.c;const mine=+id===S.myApp;return`<div class="posi"><button class="row" data-id="${id}">${icon(x)}<div class="nm"><b>${esc(x.name)}</b><small>${h.q}株・平均 ${fmt(h.c/h.q,1)}・いま ${fmt(last(x),1)}</small></div><div class="r"><b class="${cls(p)}">${p>=0?'+':''}${fmt(p)}</b><span class="chip ${cls(p)}">${pct(p/h.c)}</span></div></button><div class="pfbt"><button class="b" data-psb="${id}" ${mine?'disabled':''}>${mine?'自社株買いはマイページ':'買い増し'}</button><button class="s" data-pss="${id}">売る</button></div></div>`}).join(''):'<p class="empty">まだ株を持っていません。ホームで銘柄を選んで「この銘柄を買う」。</p>';
+  bindRows($('pos'));$('pos').querySelectorAll('[data-psb]').forEach(b=>b.onclick=()=>buy(S.apps[+b.dataset.psb],1));$('pos').querySelectorAll('[data-pss]').forEach(b=>b.onclick=()=>buy(S.apps[+b.dataset.pss],-1));
   const W=S.watch.map(id=>S.apps[id]).filter(x=>x&&S.day>=x.ipo);
   $('watch').innerHTML=W.length?W.map(x=>row(x)).join(''):'<p class="empty">銘柄の☆を押すとここに並びます。</p>';bindRows($('watch'));
   // news
