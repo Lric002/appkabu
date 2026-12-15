@@ -1466,7 +1466,7 @@ function buy(a,sd){side=sd;const h=S.me.pos[a.id],mine=a.id===S.myApp;
     S.me.trades=(S.me.trades||0)+1;save();closeSheet();renderAll();if(back)setTimeout(openPF,250);const F=lastFill;toast(`${a.name} を ${n}株 ${sd>0?'買いました':'売りました'}（平均 ${fmt(F.avg,1)}）／あなたの${sd>0?'買い':'売り'}で株価 ${F.r>=0?'+':''}${(F.r*100).toFixed(2)}%`);flashPx(F.r);if(sd>0)setTimeout(()=>nudge('hold'),1200)}}
 
 function renderDev(){$('listInfo').innerHTML=`<b>上場のルール</b><br>・上場料：最初の${LIST_MAX}社は<b>0コイン</b>（創業銘柄）。それ以降は${fmt(LIST_FEE)}コイン（ゲーム内のコイン。お金ではありません）<br>・いま申し込むと：${feeNow()?fmt(feeNow())+'コイン':'<b>無料・創業銘柄</b>'}<br>・1人1アプリまで<br>・上場できるのは${LIST_MAX}社まで（いま ${listedN()} / ${LIST_MAX}社）。いっぱいのときは順番待ち<br>・上場廃止：${DL_NOUPD}日間アップデートがない／株価${DL_LOW}未満が${DL_LOWDAYS}日続く。株主には最後の株価でコインを返します`;const box=$('devBox');$('proxyBox').hidden=!isAdmin();if(S.myApp==null){box.innerHTML=`<div class="ocbx"><b>運営に代行で上場してもらった人へ</b><p class="note">届いたオーナーコードを入れると、その銘柄があなたのものになります（創業者株${OWNER_SHARES}株・自社株買いなど）。</p><button class="pri" id="ocOpen" style="background:#fff;color:var(--ink);border:1px solid #d6d9de">オーナーコードを入れる</button></div>`;$('ocOpen').onclick=()=>claimSheet(null);$('listBtn').disabled=false;$('listBtn').textContent='上場を申請する';return}
-  $('listBtn').disabled=true;$('listBtn').textContent='上場済みです';
+  if(isAdmin()){$('listBtn').disabled=false;$('listBtn').textContent='上場する（運営：何個でも・すぐ上場）'}else{$('listBtn').disabled=true;$('listBtn').textContent='上場済みです'}
   const a=S.apps[S.myApp],ok=S.day>=a.ipo,ip=invProfit();if(a.waiting||a.delisted){box.innerHTML=`<div class="sh" style="margin-top:4px"><h2>${esc(a.name)}</h2><small>${a.waiting?'順番待ち':'上場廃止'}</small></div><p class="note">${a.waiting?`上場数が${LIST_MAX}社に達しています。どこかが上場廃止になって枠が空いたら、次の日に上場します。`:`${a.delisted}日目に上場廃止になりました。`}</p>`;return}
   box.innerHTML=`<div class="sh" style="margin-top:4px"><h2>${esc(a.name)}</h2><small>${ok?`株価 ${fmt(last(a),1)}`:'明日上場'}</small></div>
   <table class="t2"><tr><td>株主</td><td>${holders(a)}人</td></tr><tr><td>アプリ紹介を見た</td><td>${a.views}</td></tr><tr><td>遊ばれた回数（累計）</td><td>${fmt(a.plays||0)}回</td></tr><tr><td>遊ばれた回数（直近7日）</td><td>${fmt(plays7(a))}回</td></tr></table>
@@ -2138,6 +2138,7 @@ async function apiBoot(){
   const _detail=detail;detail=function(a){_detail(a);$('sheetBody').querySelectorAll('[data-rv]').forEach(b=>b.onclick=async()=>{const n=+b.dataset.rv;try{await apiPost('review',{id:a.id,n});toast(`★${n}をつけました`);detail(S.apps[a.id]);renderAll()}catch(e){toast(e.message)}})};
   // マイページ（自社株買い・お知らせ）
   const _rd=renderDev;renderDev=function(){_rd();
+    if(isAdmin()){$('listBtn').disabled=false;$('listBtn').textContent='上場する（運営：何個でも・すぐ上場）'}
     if($('bbBtn'))$('bbBtn').onclick=async()=>{try{await apiPost('buyback',{amt:+$('bbAmt').value||0});renderAll();toast('自社株買いを発表しました')}catch(e){$('bbMsg').textContent=e.message}};
     if($('devUpd'))$('devUpd').onclick=async()=>{try{await apiPost('update');renderAll();toast('株主に通知しました')}catch(e){toast(e.message)}};
     if($('pBtn'))$('pBtn').onclick=async()=>{const u=$('pUrl').value.trim(),x=$('pX').value.trim(),n=$('pName').value.trim();if(!$('pOk').checked){toast('本人から「OK」の返事をもらってから上場してください');return}
@@ -2145,7 +2146,7 @@ async function apiBoot(){
         const a=S.apps[r.app];openSheet(shd('代行上場しました')+`<p class="note">本人に送るオーナーコードです（14日間・1回だけ有効）。</p><div class="admbx"><div class="kv2"><span>オーナーコード</span><b class="num">${esc(r.code)}</b></div><button class="pri" id="admCopy2">コードつきの案内文をコピー</button></div>`);bindSheet();
         $('admCopy2').onclick=async()=>{const t=ownMsg(a).replace(ownCode(a),r.code);try{await navigator.clipboard.writeText(t);toast('案内文をコピーしました')}catch(e){openSheet(shd('案内文')+`<pre style="white-space:pre-wrap;font-size:13px">${esc(t)}</pre>`);bindSheet()}}}catch(e){toast(e.message)}}};
   // 運営：コードを発行し直す
-  adminBox=function(a){if(!isAdmin()||!a.proxy)return'';return`<div class="admbx"><b>運営だけに表示</b><p class="note">オーナーコードは発行のたびに新しくなります（14日間・1回だけ）。</p><button class="pri" id="admCopy">コードを発行して案内文をコピー</button></div>`};
+  adminBox=function(a){if(!isAdmin()||!(a.proxy||a.id===S.myApp))return'';return`<div class="admbx"><b>運営だけに表示</b><p class="note">オーナーコードは発行のたびに新しくなります（14日間・1回だけ）。</p><button class="pri" id="admCopy">コードを発行して案内文をコピー</button></div>`};
   bindAdmin=function(a){const b=$('admCopy');if(!b)return;b.onclick=async()=>{try{const r=await apiPost('admin.code',{id:a.id});const t=ownMsg(a).replace(ownCode(a),r.code);
     try{await navigator.clipboard.writeText(t);toast('新しいコード '+r.code+' の案内文をコピーしました')}catch(e){openSheet(shd('案内文')+`<pre style="white-space:pre-wrap;font-size:13px">${esc(t)}</pre>`);bindSheet()}}catch(e){toast(e.message)}}};
   // オーナーコード
@@ -2155,7 +2156,14 @@ async function apiBoot(){
   // 記録の保存
   const _ds=doSave;doSave=async function(k,cb){try{await apiPost('save',{k})}catch(e){}return _ds(k,cb)};
   // 上場
-  $('listForm').onsubmit=async e=>{e.preventDefault();if(S.myApp!=null&&!S.apps[S.myApp]?.rejected)return;if(!acctOf()){nudge('list',{name:$('lName').value.trim()},()=>setTimeout(()=>$('listForm').requestSubmit(),200));return}
+  $('listForm').onsubmit=async e=>{e.preventDefault();
+    if(isAdmin()){const pr=($('lPride')||{value:''}).value;
+      try{const r=await apiPost('admin.list',{name:$('lName').value,univ:$('lUniv').value,url:$('lUrl').value,desc:$('lDesc').value,sec:+$('lSec').value,plat:$('lPlat').value,who:$('lWho').value,next:$('lNext').value,pride:pr,img:pendIcon,og:pendOg});
+        pendIcon=null;pendOg=null;['lName','lUrl','lDesc','lWho','lNext','lPride','lUniv'].forEach(i=>{if($(i))$(i).value=''});renderAll();const a=S.apps[r.app];
+        openSheet(shd('上場しました（運営）')+`<p class="note">${esc(a.name)} は${r.full?'順番待ちに入りました':'いまから売り買いできます'}。開発者本人に送るオーナーコードです（14日間・1回だけ有効）。あとからアプリ紹介の「運営だけに表示」でも発行し直せます。</p><div class="admbx"><div class="kv2"><span>オーナーコード</span><b class="num">${esc(r.code)}</b></div><button class="pri" id="admCopy2">コードつきの案内文をコピー</button></div>`);bindSheet();
+        $('admCopy2').onclick=async()=>{const t=ownMsg(a).replace(ownCode(a),r.code);try{await navigator.clipboard.writeText(t);toast('案内文をコピーしました')}catch(e){openSheet(shd('案内文')+`<pre style="white-space:pre-wrap;font-size:13px">${esc(t)}</pre>`);bindSheet()}}}catch(err){toast(err.message)}
+      return}
+    if(S.myApp!=null&&!S.apps[S.myApp]?.rejected)return;if(!acctOf()){nudge('list',{name:$('lName').value.trim()},()=>setTimeout(()=>$('listForm').requestSubmit(),200));return}
     const pr=($('lPride')||{value:''}).value;
     try{const r=await apiPost('list',{name:$('lName').value,univ:$('lUniv').value,url:$('lUrl').value,desc:$('lDesc').value,sec:+$('lSec').value,plat:$('lPlat').value,who:$('lWho').value,next:$('lNext').value,pride:pr,img:pendIcon,og:pendOg,inv:!!S.inv});
       pendIcon=null;pendOg=null;renderAll();if(r.review){S.revPend=r.listed;save();revSent(S.apps[r.listed])}else ipoCelebrate(S.apps[r.listed],r.full,r.fee)}catch(err){toast(err.message)}};
