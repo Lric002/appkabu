@@ -475,7 +475,7 @@ b,h2,h3{color:#3e444b}
 @keyframes ipstamp{from{transform:translate(-50%,-50%) rotate(-12deg) scale(3);opacity:0}}
 #ipoX .big{margin-top:26px;padding:0 24px;white-space:nowrap;font:900 28px/1.3 "Hiragino Mincho ProN","Noto Serif JP",serif;text-align:center;letter-spacing:.04em;animation:spin3 .5s cubic-bezier(.2,1.6,.4,1)}
 #ipoX .meta{margin-top:12px;padding:0 34px;font-size:13px;color:#cfd6dd;text-align:center;line-height:1.7}#ipoX .meta b{color:#f4d36b}
-#ipoX .btns{display:flex;flex-direction:column;gap:10px;margin-top:22px;width:260px;opacity:0;transition:opacity .4s}#ipoX.done .btns{opacity:1}
+#ipoX .btns{display:flex;flex-direction:column;gap:10px;margin-top:22px;width:260px;opacity:1;position:relative;z-index:4}#ipoX.done .btns{opacity:1}
 #ipoX .btns button{padding:14px 0;border-radius:26px;font-weight:800;font-size:16px}#ipoX .b1{background:linear-gradient(#ff6b6b,#e5262e);color:#fff;box-shadow:0 4px 0 #8a0000}#ipoX .b2{background:#fff;color:#0a1324}
 #ipoX .holdrow{display:flex;gap:10px;margin-top:16px}#ipoX .holdrow i{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff;transition:all .25s}
 #ipoX .cf2{position:absolute;top:-20px;width:9px;height:14px;animation:cf linear forwards;pointer-events:none}
@@ -1804,11 +1804,11 @@ $('lIc').onchange=async e=>{try{pendIcon=await readIcon(e.target.files[0]);const
 document.addEventListener('change',async e=>{if(e.target&&e.target.id==='myOg'){const a=S.apps[S.myApp];if(!a)return;try{a.og=await readOg(e.target.files[0]);save();renderAll();toast('リンク画像を変えました')}catch(err){toast(err)}}});
 document.addEventListener('change',async e=>{if(e.target&&e.target.id==='myIc'){const a=S.apps[S.myApp];if(!a)return;try{a.img=await readIcon(e.target.files[0]);save();renderAll();toast('アイコンを変えました')}catch(err){toast(err)}}});
 /* ---------- 上場おめでとう演出 ---------- */
-async function ipoCelebrate(a,full,fee){if($('ipoX'))$('ipoX').remove();const X=document.createElement('div');X.id='ipoX';X.innerHTML=`<div class="rays"></div><div class="fr"></div><button class="skip">スキップ</button><div class="stg" id="ipS"></div><div class="btns"><button class="b1" id="ipGo">自分の銘柄を見る</button><button class="b2" id="ipSh">上場をシェアする</button></div>`;document.body.appendChild(X);
+async function ipoCelebrate(a,full,fee){if($('ipoX'))$('ipoX').remove();const X=document.createElement('div');X.id='ipoX';X.innerHTML=`<div class="rays"></div><div class="fr"></div><button class="skip">✕ とじる</button><div class="stg" id="ipS"></div><div class="btns"><button class="b1" id="ipGo">自分の銘柄を見る</button><button class="b2" id="ipSh">上場をシェアする</button></div>`;document.body.appendChild(X);
  let fast=false,fin=false;const live=S.day>=a.ipo;const close=()=>{X.remove()};
  X.querySelector('#ipGo').onclick=()=>{close();show('me');renderAll();setTimeout(()=>{const d=$('devBox');if(d)d.scrollIntoView({block:'start'})},60)};
  X.querySelector('#ipSh').onclick=async()=>{const t=`「${a.name}」をアプリ株式市場に上場しました。証券コード ${a.code}\n${live?'今日から':'明日から'}売り買いできます\n#アプリ株式市場\n${baseURL()}#s=${a.code}`;try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('シェア文をコピーしました')}catch(e){toast(t)}};
- X.querySelector('.skip').onclick=()=>{if(fin){close();return}fast=true};setTimeout(()=>{if(!fin){X.classList.add('done');fin=true;X.querySelector('.skip').textContent='とじる'}},12000);
+ X.querySelector('.skip').onclick=e=>{e.stopPropagation();close()};X.addEventListener('click',e=>{if(!e.target.closest('button'))fast=true});setTimeout(()=>{if(!fin){X.classList.add('done');fin=true}},12000);
  const sx=new Proxy({},{get:(t,k)=>(...x)=>{try{return SND[k](...x)}catch(e){}}});try{const w=ms=>new Promise(r=>setTimeout(r,fast?20:ms));const st=X.querySelector('#ipS'),put=h=>{st.innerHTML=h};
  const conf=n=>{const C=['#ff5e5e','#ffd54a','#5ee08a','#55b8ff','#b67cff','#fff'];for(let i=0;i<n;i++){const d=document.createElement('i');d.className='cf2';d.style.left=Math.random()*100+'%';d.style.background=C[i%6];d.style.setProperty('--dx',(Math.random()*160-80)+'px');d.style.setProperty('--r',(Math.random()*1080-540)+'deg');d.style.animationDuration=(1.8+Math.random()*1.8)+'s';d.style.animationDelay=Math.random()*.8+'s';if(Math.random()<.4)d.style.borderRadius='50%';X.appendChild(d);setTimeout(()=>d.remove(),5000)}};
  // 1. 審査（保留が点く）
@@ -1824,7 +1824,7 @@ async function ipoCelebrate(a,full,fee){if($('ipoX'))$('ipoX').remove();const X=
  await w(650);const msg=full?'上場申請を<br>受け付けました':'上場<br>おめでとうございます！';
  st.insertAdjacentHTML('afterend',`<div class="big rbc" id="ipBig">${msg}</div><div class="meta">${full?`上場は${LIST_MAX}社まで。枠が空いたら、次の日に上場します。`:`証券コード <b>${a.code}</b>　${a.founder?'<b>創業銘柄</b>　':''}上場料 <b>${fee?fmt(fee)+'コイン':'0コイン'}</b><br>${live?'今日から売り買いできます':'明日から売り買いが始まります'}。星は ★3.0 からスタート。`}</div>`);
  sx.fever();if(!full)setTimeout(()=>sx.UR(),500);conf(180);
- await w(1200)}catch(e){}X.classList.add('done');fin=true;X.querySelector('.skip').textContent='とじる'}
+ await w(1200)}catch(e){}X.classList.add('done');fin=true}
 /* ---------- このアプリ自身の上場 ---------- */
 const SELF=['アプリ株式市場','慶應大','#0a1324','株',0,'学生アプリに株価がつく。無料コインで目利き勝負',4.8,64,12,.28,'web'];
 URLS['アプリ株式市場']='https://claude.ai/artifact/BtsNa2GqKiQ32yYSnrgUP3';
@@ -1980,11 +1980,11 @@ function renderAcct(){const ac=acctOf(),hl=heldList(),v=hl.reduce((t,o)=>t+o.h.q
  document.querySelectorAll('[data-acct]').forEach(x=>x.disabled=!!ac);$('gfAdmSec').hidden=!isAdmin()}
 async function doSave(k,cb){if(acctOf()){cb&&cb();return}const P=document.createElement('div');P.id='saveFx';
  P.innerHTML=`<div class="bx"><div class="fid">${k==='パスキー'?FID:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" stroke-dasharray="40 20"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur=".8s" repeatCount="indefinite"/></circle></svg>'}</div><p>${k==='パスキー'?(IOS?'Face ID':'認証中'):k+'で確認中'}</p></div>`;
- document.body.appendChild(P);buzz(20);await sleep(1000);
+ document.body.appendChild(P);buzz(20);await sleep(450);
  S.acct={k,day:S.day};S.linked=k;const bonus=!S.saveBonus;if(bonus){S.saveBonus=1;S.me.cash+=SAVE_BONUS}save();
  P.classList.add('ok');P.querySelector('.fid').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>';
  P.querySelector('p').innerHTML=`保存しました${bonus?`<small>+${SAVE_BONUS}コイン</small>`:''}`;try{SND.R()}catch(e){}buzz([30,40,30]);
- await sleep(1300);P.remove();renderAll();renderAcct();if(cb){cb();return}toast('機種変更しても、同じ方法で続きから遊べます（試作なので本当の登録はしていません）')}
+ await sleep(800);P.remove();renderAll();renderAcct();if(cb){cb();return}toast('機種変更しても、同じ方法で続きから遊べます（試作なので本当の登録はしていません）')}
 function nudge(kind,d={},cb){if(acctOf()){cb&&cb();return}S.nd=S.nd||{};const req=kind==='list';
  if(kind==='limit'){if(S.nd.limitDay===S.day)return}else if(!req){if(S.nd[kind])return;if(kind!=='ipo'&&S.nd.lastDay===S.day)return}
  const hl=heldList(),v=hl.reduce((t,o)=>t+o.h.q*last(o.a),0);if(kind==='hold'&&hl.length<3)return;
@@ -2092,7 +2092,13 @@ async function apiFetch(path,opt={}){const h={'Content-Type':'application/json'}
   const r=await fetch(API+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined,credentials:'same-origin',cache:'no-store'});
   let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw new Error(d.error||'通信に失敗しました');return d}
 let tokP=null;async function ensureTok(){apiTok=apiTok||tokGet();if(apiTok)return;if(!tokP)tokP=(async()=>{const d=await apiFetch('/user',{method:'POST'});apiTok=d.token;try{localStorage.setItem('as_tok',apiTok)}catch(e){}})().finally(()=>{tokP=null});await tokP}
+function mergeLite(L){if(!L)return true;if(L.day!==S.day||L.n!==S.apps.length)return false;
+  for(const id in L.bars){const a=S.apps[id];if(!a)continue;const nb=L.bars[id];const B=a.bars;
+    if(B.length&&nb.length&&B[B.length-1].t===nb[nb.length-1].t){B[B.length-1]=nb[nb.length-1]}else if(!B.length&&nb.length){a.bars=nb.slice()}else return false}
+  if(L.news&&L.news.length&&(!S.news[0]||L.news[0].t!==S.news[0].t)){const seen=new Set(S.news.slice(0,30).map(n=>n.t));S.news=L.news.filter(n=>!seen.has(n.t)).concat(S.news).slice(0,60)}return true}
 function applyServer(d){if(!d)return;
+  if(d.apps&&!d.market){for(const a of d.apps){if(S.apps[a.id]&&S.apps[a.id].id===a.id)S.apps[a.id]=a;else if(a.id===S.apps.length)S.apps.push(a)}}
+  if(d.lite&&!d.market){if(!mergeLite(d.lite))setTimeout(()=>apiPull(true),0)}
   if(d.market){const M=d.market;S.day=M.day;S.apps=M.apps;S.pending=M.pending||[];S.news=M.news||[];S.herd=M.herd;S.bots=(M.bots||[]).map(b=>({...b,pos:b.pos||{}}))}
   if(d.user){const u=d.user;S.me=u.me;S.myApp=u.myApp;S.myRv=u.myRv||{};S.ga={...(S.ga||{}),...(u.ga||{}),log:(u.ga&&u.ga.log)||(S.ga&&S.ga.log)||[]};S.saveBonus=u.saveBonus||0;if(u.acct&&!S.acct)S.acct={k:u.acct.k,at:Date.now()}}
   if(S.myApp!=null&&S.apps[S.myApp]?.rejected){const a=S.apps[S.myApp];if(S.revPend===a.id){S.revPend=null;setTimeout(()=>{openSheet(shd('上場は見送りになりました')+`<p class="note">「${esc(a.name)}」の上場申請は見送りになりました。${a.rejNote?'<br>理由：'+esc(a.rejNote):''}<br>内容を直して、もう一度申請できます。</p><button class="go" data-x>OK</button>`);bindSheet()},600)}S.myApp=null}
@@ -2102,10 +2108,7 @@ function applyServer(d){if(!d)return;
 async function apiPost(op,b={},opt={}){apiBusy++;try{const d=await apiFetch('/act',{method:'POST',body:{op,...b},admin:op.startsWith('admin.')});applyServer(d);return d.result||{}}finally{apiBusy--}}
 async function apiPull(full){try{if(full){const d=await apiFetch('/state');applyServer(d);renderAll();renderAcct();return}
   const d=await apiFetch('/state?lite=1'),L=d.lite;if(!L)return;
-  if(L.day!==S.day||L.n!==S.apps.length){return apiPull(true)}
-  for(const id in L.bars){const a=S.apps[id];if(!a)continue;const nb=L.bars[id];const B=a.bars;
-    if(B.length&&nb.length&&B[B.length-1].t===nb[nb.length-1].t){B[B.length-1]=nb[nb.length-1]}else return apiPull(true)}
-  if(L.news&&L.news.length&&(!S.news[0]||L.news[0].t!==S.news[0].t)){const seen=new Set(S.news.slice(0,30).map(n=>n.t));S.news=L.news.filter(n=>!seen.has(n.t)).concat(S.news).slice(0,60)}
+  if(!mergeLite(L))return apiPull(true);if(d.user)applyServer({user:d.user});
   liveNow=true;try{renderAll()}catch(e){}finally{liveNow=false}const fp=$('fPx');if(fp){fp.classList.remove('tickf');void fp.offsetWidth;fp.classList.add('tickf')}save()}catch(e){}}
 async function gachaPre(bi){try{const r=await apiPost('gacha',{bet:bi});return r.gacha||null}catch(e){toast(e.message);return null}}
 async function apiBoot(){
