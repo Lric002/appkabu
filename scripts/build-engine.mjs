@@ -15,7 +15,7 @@ while(q.length){const k=q.shift();if(need.has(k)||STUB.has(k)||!decl.has(k))cont
 const nodes=[...new Set([...need].map(k=>decl.get(k)))].sort((a,b)=>a.start-b.start);
 let code=nodes.map(n=>src.slice(n.start,n.end)).join('\n');
 code=code.replace('function holders(','function holders_client(').replace(/if\(window\.__gforce\)\{[^}]*\}/,'');
-const exp=['nextDay','trade','quote','mkBots','upgradeBots','ensureSelf','fresh','rollR','pickStock','GR','BETS','gMax','gLv','value','heldList','invProfit','bbCap','bbLeft','locked','rvCalc','rvInit','listedN','feeNow','mkApp','LIST_MAX','fair','live','chg','news','last','addRv','OWNER_SHARES','LIST_FEE','SAVE_BONUS','rnd','depth'].filter(k=>need.has(k));
+const exp=['makeBar','nextDay','trade','quote','mkBots','upgradeBots','ensureSelf','fresh','rollR','pickStock','GR','BETS','gMax','gLv','value','heldList','invProfit','bbCap','bbLeft','locked','rvCalc','rvInit','listedN','feeNow','mkApp','LIST_MAX','fair','live','chg','news','last','addRv','OWNER_SHARES','LIST_FEE','SAVE_BONUS','rnd','depth'].filter(k=>need.has(k));
 const out=`// 自動生成：scripts/build-engine.mjs（手で直さない）
 export function makeEngine(){
 const $=()=>null,toast=()=>{},renderAll=()=>{},renderAcct=()=>{},save=()=>{},show=()=>{},closeSheet=()=>{},openSheet=()=>{},setChart=()=>{},liveChart=()=>{},animateBar=()=>{},nudge=()=>{};
