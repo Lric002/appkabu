@@ -2145,7 +2145,7 @@ async function apiBoot(){
   // 上場
   $('listForm').onsubmit=async e=>{e.preventDefault();if(S.myApp!=null&&!S.apps[S.myApp]?.rejected)return;if(!acctOf()){nudge('list',{name:$('lName').value.trim()},()=>setTimeout(()=>$('listForm').requestSubmit(),200));return}
     const pr=($('lPride')||{value:''}).value;
-    try{const r=await apiPost('list',{name:$('lName').value,univ:$('lUniv').value,url:$('lUrl').value,desc:$('lDesc').value,sec:+$('lSec').value,plat:$('lPlat').value,who:$('lWho').value,next:$('lNext').value,pride:pr,img:pendIcon,og:pendOg});
+    try{const r=await apiPost('list',{name:$('lName').value,univ:$('lUniv').value,url:$('lUrl').value,desc:$('lDesc').value,sec:+$('lSec').value,plat:$('lPlat').value,who:$('lWho').value,next:$('lNext').value,pride:pr,img:pendIcon,og:pendOg,inv:!!S.inv});
       pendIcon=null;pendOg=null;renderAll();if(r.review){S.revPend=r.listed;save();revSent(S.apps[r.listed])}else ipoCelebrate(S.apps[r.listed],r.full,r.fee)}catch(err){toast(err.message)}};
   // アイコン・リンク画像
   document.addEventListener('change',async e=>{const id=e.target&&e.target.id;if(id!=='myIc'&&id!=='myOg')return;e.stopImmediatePropagation();const f=e.target.files[0];e.target.value='';
