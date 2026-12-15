@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head>
+<head><script>(function(){var m=(location.hash||'').match(/[#&]gift=([A-Za-z0-9-]{8,20})/);if(!m)return;var w=document.createElement('div');w.innerHTML='<div id="gfQ" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(10,19,36,.55);font-family:-apple-system,\'Hiragino Sans\',\'Noto Sans JP\',sans-serif"> <div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));color:#1b2238">  <div style="font-size:13px;color:#8a6a17;font-weight:700">🎁 アプリ株式市場からの特典</div>  <div style="font-size:20px;font-weight:800;margin-top:6px">特典を受け取る</div>  <div id="gfQc" style="margin-top:14px;padding:12px;border:1.5px solid #d6d9de;border-radius:10px;font:700 20px/1.2 ui-monospace,monospace;letter-spacing:.08em;text-align:center"></div>  <button id="gfQb" style="margin-top:12px;width:100%;padding:15px;border:0;border-radius:12px;background:#e5605f;color:#fff;font:800 17px/1 inherit">受け取る</button>  <div id="gfQm" style="margin-top:8px;font-size:12px;color:#6b7280;text-align:center">コインは無料・登録なしで受け取れます</div> </div></div>';var q=w.firstChild;document.documentElement.appendChild(q);q.querySelector('#gfQc').textContent=m[1];q.style.display='block';q.querySelector('#gfQb').onclick=function(){window.__gfClick=1;this.textContent='受け取り中…';this.disabled=true}})()</script>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; img-src 'self' data: blob:; font-src 'self' data:">
 <meta name="referrer" content="no-referrer">
@@ -802,6 +802,7 @@ tl-x.in-drop{animation:tldrop .5s cubic-bezier(.3,1.6,.5,1) both}
 </style>
 </head>
 <body>
+
 <header class="top">
   <div class="tbar">
     <div class="logo"><svg viewBox="0 0 28 28"><rect width="28" height="28" rx="8" fill="#3fa9c9"/><path d="M6 19l5-5 4 3 7-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="9" r="2.4" fill="#ffd45c"/></svg><b>アプリ株式市場</b></div>
@@ -2020,12 +2021,12 @@ function giftLink(c){return PUB+'#gift='+c}
 function giftSheet(pre=''){openSheet(shd('特典コードを入れる')+`<p class="note">運営から届いた <b>特典コード</b> を入れると、コインや株を受け取れます（1つのコードにつき1人1回）。</p>
  <div class="fm" style="margin-top:12px"><label for="gfIn">特典コード</label><input id="gfIn" placeholder="GF-XXXX-XXXX" autocapitalize="characters" autocomplete="off" value="${esc(pre)}" style="font:600 18px/1.2 ui-monospace,monospace;letter-spacing:.08em;text-align:center"></div>
  <button class="pri" id="gfGo" style="margin-top:10px">受け取る</button><p class="msg" id="gfMsg"></p>`);bindSheet();
- $('gfGo').onclick=async()=>{if(!API){$('gfMsg').textContent='特典コードは本番（appkabu.vercel.app）だけで使えます';return}$('gfGo').disabled=true;
-  try{const r=(await apiPost('redeem',{code:$('gfIn').value})).redeem||{};closeSheet();renderAll();renderAcct();setTimeout(()=>giftFx(r),250)}catch(e){$('gfMsg').textContent=e.message;$('gfGo').disabled=false}}}
+ $('gfGo').onclick=async()=>{if(!API){$('gfMsg').textContent='特典コードは本番（appkabu.vercel.app）だけで使えます';return}$('gfGo').disabled=true;$('gfGo').textContent='受け取り中…';
+  try{if(!apiTok)await ensureTok();const r=(await apiPost('redeem',{code:$('gfIn').value})).redeem||{};closeSheet();renderAll();renderAcct();setTimeout(()=>giftFx(r),250)}catch(e){$('gfMsg').textContent=e.message;$('gfGo').disabled=false;$('gfGo').textContent='受け取る'}}}
 function giftFx(r){const a=r.app!=null?S.apps[r.app]:null;const parts=[];if(r.coins)parts.push(`<b>${fmt(r.coins)}</b> コイン`);if(a)parts.push(`${esc(a.name)} <b>${r.shares}</b>株`);
  openSheet(shd('特典を受け取りました')+`<div style="text-align:center;padding:12px 0 6px">${a?icon(a,56):''}<p style="font-size:22px;font-weight:800;margin-top:8px">${parts.join(' ＋ ')||'—'}</p>${r.note?`<p class="note" style="margin-top:8px">${esc(r.note)}</p>`:''}</div><button class="go" data-x>OK</button>`);bindSheet();try{SND.R()}catch(e){}buzz([30,40,30])}
 function fromGift(){const m=(location.hash||'').match(/[#&]gift=([A-Za-z0-9-]{8,20})/);if(!m)return false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
- if(API&&!apiTok){S.pendRedeem=m[1];return true}giftSheet(m[1]);return true}
+ giftSheet(m[1]);const q=$('gfQ');if(q)q.remove();if(window.__gfClick){window.__gfClick=0;$('gfGo').click()}else{const b=$('gfGo');if(b)b.focus()}return true}
 function giftMsg(g,note){const a=g.id!=null?S.apps[g.id]:null;const what=[g.coins?`${fmt(g.coins)}コイン`:'',a?`${a.name} ${g.shares}株`:''].filter(Boolean).join('＋');
  return `${note?note+'\n':''}お詫び・感謝の気持ちとして、アプリ株式市場の特典（${what}）をお送りします。\n\n特典コード：${g.code}\nこのリンクを開くと受け取れます👉 ${giftLink(g.code)}\n（マイページの「特典コードを入れる」からも受け取れます。期限は${g.days}日）`}
 function giftAdmSheet(){const opts=S.apps.filter(a=>!a.delisted&&!a.waiting).map(a=>`<option value="${a.id}">${esc(a.name)}（${fmt(last(a),1)}）</option>`).join('');
@@ -2090,7 +2091,7 @@ function tokGet(){try{return localStorage.getItem('as_tok')}catch(e){return null
 async function apiFetch(path,opt={}){const h={'Content-Type':'application/json'};if(apiTok)h.Authorization='Bearer '+apiTok;if(opt.admin&&S.adminKey)h['X-Admin-Key']=S.adminKey;
   const r=await fetch(API+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined,credentials:'same-origin',cache:'no-store'});
   let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw new Error(d.error||'通信に失敗しました');return d}
-async function ensureTok(){apiTok=tokGet();if(apiTok)return;const d=await apiFetch('/user',{method:'POST'});apiTok=d.token;try{localStorage.setItem('as_tok',apiTok)}catch(e){}}
+let tokP=null;async function ensureTok(){apiTok=apiTok||tokGet();if(apiTok)return;if(!tokP)tokP=(async()=>{const d=await apiFetch('/user',{method:'POST'});apiTok=d.token;try{localStorage.setItem('as_tok',apiTok)}catch(e){}})().finally(()=>{tokP=null});await tokP}
 function applyServer(d){if(!d)return;
   if(d.market){const M=d.market;S.day=M.day;S.apps=M.apps;S.pending=M.pending||[];S.news=M.news||[];S.herd=M.herd;S.bots=(M.bots||[]).map(b=>({...b,pos:b.pos||{}}))}
   if(d.user){const u=d.user;S.me=u.me;S.myApp=u.myApp;S.myRv=u.myRv||{};S.ga={...(S.ga||{}),...(u.ga||{}),log:(u.ga&&u.ga.log)||(S.ga&&S.ga.log)||[]};S.saveBonus=u.saveBonus||0;if(u.acct&&!S.acct)S.acct={k:u.acct.k,at:Date.now()}}
