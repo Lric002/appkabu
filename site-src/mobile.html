@@ -959,6 +959,16 @@ tl-x.in-drop{animation:tldrop .5s cubic-bezier(.3,1.6,.5,1) both}
     <div class="acct"><button class="btn" data-acct="Apple">Appleで続ける</button><button class="btn" data-acct="Google">Googleで続ける</button></div>
     <p class="note" style="margin-top:6px">本番では、パスキーなら運営が持つのは匿名IDと公開鍵だけ（顔や指紋のデータは端末から出ません）。Appleはメールを隠す設定で使えます。</p>
   </section>
+  <section class="sec" id="gfSec">
+    <div class="sh"><h2>特典コード</h2></div>
+    <p class="note" style="margin-bottom:6px">運営から届いた特典コードを入れると、コインや株を受け取れます。</p>
+    <button class="btn" id="gfOpen">特典コードを入れる</button>
+  </section>
+  <section class="sec" id="gfAdmSec" hidden>
+    <div class="sh"><h2>特典コードを作る</h2><small>運営だけに表示</small></div>
+    <p class="note" style="margin-bottom:6px">お詫びやプレゼントに。コインや株を1人1回ずつ配れるコードを作ります。</p>
+    <button class="pri" id="gfAdm">特典コードを作る</button>
+  </section>
   <section class="sec">
     <div class="sh"><h2>ポートフォリオをシェア</h2></div>
     <button class="btn" id="copyPf">文面をコピー</button> <span class="note" id="copyMsg"></span>
@@ -1963,7 +1973,7 @@ function renderAcct(){const ac=acctOf(),hl=heldList(),v=hl.reduce((t,o)=>t+o.h.q
  placeAcct(ac);$('acctState').textContent=ac?`${ac.k}で保存済み`:'ゲスト（この端末だけ）';
  $('acctNote').innerHTML=ac?'機種変更しても、同じ方法でログインすれば続きから遊べます。':`いまの記録（${hl.length}銘柄・評価額 <b>${fmt(v)}</b>コイン）はこの端末の中だけにあります。保存すると機種変更しても続きから遊べて、<b>+${SAVE_BONUS}コイン</b>もらえます。メールもパスワードも聞きません。`;
  const b=$('acctPk');b.innerHTML=ac?'保存済み':FID+PK_L;b.disabled=!!ac;b.style.opacity=ac?.4:1;
- document.querySelectorAll('[data-acct]').forEach(x=>x.disabled=!!ac)}
+ document.querySelectorAll('[data-acct]').forEach(x=>x.disabled=!!ac);$('gfAdmSec').hidden=!isAdmin()}
 async function doSave(k,cb){if(acctOf()){cb&&cb();return}const P=document.createElement('div');P.id='saveFx';
  P.innerHTML=`<div class="bx"><div class="fid">${k==='パスキー'?FID:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" stroke-dasharray="40 20"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur=".8s" repeatCount="indefinite"/></circle></svg>'}</div><p>${k==='パスキー'?(IOS?'Face ID':'認証中'):k+'で確認中'}</p></div>`;
  document.body.appendChild(P);buzz(20);await sleep(1000);
@@ -1994,6 +2004,35 @@ document.querySelectorAll('[data-acct]').forEach(b=>b.onclick=()=>doSave(b.datas
 function welcome(){openSheet(shd('ようこそアプリ株式市場へ')+`<div style="padding:4px 0 6px"><p style="font-size:20px;font-weight:800">登録なしでいつでもトレード</p>
   <p style="margin-top:8px;font-size:15px;line-height:1.6">伸びそうなアプリを買って応援！<br>勝ったお金で再投資！</p>
   <ul class="f" style="margin-top:10px;padding-left:1.3em"><li>コインは無料</li><li>毎日500コインと、無料ガチャ1回</li></ul></div><button class="go" data-x>はじめる</button>`);bindSheet()}
+/* ---------- 特典コード（#gift=） ---------- */
+function giftLink(c){return PUB+'#gift='+c}
+function giftSheet(pre=''){openSheet(shd('特典コードを入れる')+`<p class="note">運営から届いた <b>特典コード</b> を入れると、コインや株を受け取れます（1つのコードにつき1人1回）。</p>
+ <div class="fm" style="margin-top:12px"><label for="gfIn">特典コード</label><input id="gfIn" placeholder="GF-XXXX-XXXX" autocapitalize="characters" autocomplete="off" value="${esc(pre)}" style="font:600 18px/1.2 ui-monospace,monospace;letter-spacing:.08em;text-align:center"></div>
+ <button class="pri" id="gfGo" style="margin-top:10px">受け取る</button><p class="msg" id="gfMsg"></p>`);bindSheet();
+ $('gfGo').onclick=async()=>{if(!API){$('gfMsg').textContent='特典コードは本番（appkabu.vercel.app）だけで使えます';return}$('gfGo').disabled=true;
+  try{const r=(await apiPost('redeem',{code:$('gfIn').value})).redeem||{};closeSheet();renderAll();renderAcct();setTimeout(()=>giftFx(r),250)}catch(e){$('gfMsg').textContent=e.message;$('gfGo').disabled=false}}}
+function giftFx(r){const a=r.app!=null?S.apps[r.app]:null;const parts=[];if(r.coins)parts.push(`<b>${fmt(r.coins)}</b> コイン`);if(a)parts.push(`${esc(a.name)} <b>${r.shares}</b>株`);
+ openSheet(shd('特典を受け取りました')+`<div style="text-align:center;padding:12px 0 6px">${a?icon(a,56):''}<p style="font-size:22px;font-weight:800;margin-top:8px">${parts.join(' ＋ ')||'—'}</p>${r.note?`<p class="note" style="margin-top:8px">${esc(r.note)}</p>`:''}</div><button class="go" data-x>OK</button>`);bindSheet();try{SND.R()}catch(e){}buzz([30,40,30])}
+function fromGift(){const m=(location.hash||'').match(/[#&]gift=([A-Za-z0-9-]{8,20})/);if(!m)return false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ if(API&&!apiTok){S.pendRedeem=m[1];return true}giftSheet(m[1]);return true}
+function giftMsg(g,note){const a=g.id!=null?S.apps[g.id]:null;const what=[g.coins?`${fmt(g.coins)}コイン`:'',a?`${a.name} ${g.shares}株`:''].filter(Boolean).join('＋');
+ return `${note?note+'\n':''}お詫び・感謝の気持ちとして、アプリ株式市場の特典（${what}）をお送りします。\n\n特典コード：${g.code}\nこのリンクを開くと受け取れます👉 ${giftLink(g.code)}\n（マイページの「特典コードを入れる」からも受け取れます。期限は${g.days}日）`}
+function giftAdmSheet(){const opts=S.apps.filter(a=>!a.delisted&&!a.waiting).map(a=>`<option value="${a.id}">${esc(a.name)}（${fmt(last(a),1)}）</option>`).join('');
+ openSheet(shd('特典コードを作る')+`<div class="fm"><label for="gaC">コイン</label><input id="gaC" type="number" inputmode="numeric" min="0" max="50000" value="1000"></div>
+ <div class="fm" style="margin-top:8px"><label for="gaA">株も配る（任意）</label><select id="gaA"><option value="">株は配らない</option>${opts}</select></div>
+ <div class="fm" style="margin-top:8px"><label for="gaS">株数</label><input id="gaS" type="number" inputmode="numeric" min="0" max="100" value="0"></div>
+ <div class="fm" style="margin-top:8px"><label for="gaU">何人まで受け取れるか</label><input id="gaU" type="number" inputmode="numeric" min="1" max="10000" value="1"></div>
+ <div class="fm" style="margin-top:8px"><label for="gaD">期限（日）</label><input id="gaD" type="number" inputmode="numeric" min="1" max="90" value="14"></div>
+ <div class="fm" style="margin-top:8px"><label for="gaN">受け取った人に出るひとこと（任意）</label><input id="gaN" maxlength="40" placeholder="例：先日の上場の不具合のお詫びです"></div>
+ <button class="pri" id="gaGo" style="margin-top:12px">コードを作る</button><p class="msg" id="gaMsg"></p><div id="gaOut"></div>
+ <p class="note" style="margin-top:8px">上限はコイン5万・株100株まで。1つのコードは1人1回だけ受け取れます。</p>`);bindSheet();
+ $('gaGo').onclick=async()=>{if(!API){$('gaMsg').textContent='本番（appkabu.vercel.app）の運営モードで作ってください';return}$('gaGo').disabled=true;$('gaMsg').textContent='';
+  try{const v=id=>$(id).value;const note=v('gaN').trim();const g=(await apiPost('admin.gift',{coins:+v('gaC')||0,id:v('gaA')===''?null:+v('gaA'),shares:v('gaA')===''?0:(+v('gaS')||0),uses:+v('gaU')||1,days:+v('gaD')||14,note})).gift;
+   const t=giftMsg(g,note);$('gaOut').innerHTML=`<div class="admbx" style="margin-top:10px"><div class="kv2"><span>特典コード</span><b class="num" style="letter-spacing:.06em">${g.code}</b><span>中身</span><b>${g.coins?fmt(g.coins)+'コイン':''}${g.coins&&g.shares?'＋':''}${g.shares?esc(S.apps[g.id].name)+' '+g.shares+'株':''}</b><span>受け取れる人数</span><b>${g.uses}人・${g.days}日間</b></div>
+    <pre style="white-space:pre-wrap;font-size:12px;margin-top:8px;background:#f6f7f9;padding:8px;border-radius:6px">${esc(t)}</pre><button class="pri" id="gaCopy">案内文をコピー</button></div>`;
+   $('gaCopy').onclick=async()=>{try{await navigator.clipboard.writeText(t);toast('案内文をコピーしました')}catch(e){toast('コピーできませんでした。長押しで選んでください')}};$('gaGo').disabled=false}
+  catch(e){$('gaMsg').textContent=e.message;$('gaGo').disabled=false}}}
+$('gfOpen').onclick=()=>giftSheet();$('gfAdm').onclick=()=>giftAdmSheet();
 /* ---------- 上場の招待状（#inv=） ---------- */
 function invDecode(t){try{const b=atob(t.replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array([...b].map(c=>c.charCodeAt(0)));const o=JSON.parse(new TextDecoder().decode(u));if(!o||typeof o.n!=='string')return null;
  const cut=(v,k)=>String(v||'').slice(0,k);const url=cut(o.u,200);return{n:cut(o.n,20),u:/^https:\/\//.test(url)?url:'',d:cut(o.d,40),m:cut(o.m,80),to:cut(o.to,30)}}catch(e){return null}}
@@ -2056,7 +2095,7 @@ async function apiPull(full){try{if(full){const d=await apiFetch('/state');apply
 async function gachaPre(bi){try{const r=await apiPost('gacha',{bet:bi});return r.gacha||null}catch(e){toast(e.message);return null}}
 async function apiBoot(){
   ['play','next','plus','reset'].forEach(id=>{const e=$(id);if(e)e.style.display='none'});
-  try{await ensureTok();await apiPull(true);if(S.pendGift){const c=S.pendGift;S.pendGift=null;const a=S.apps.find(x=>x.code===c);if(a){sel=a.id;try{const r=await apiPost('gift',{code:c});if(r.gift)toast(`シェア特典：${a.name}を1株もらいました`)}catch(e){}renderAll()}}}catch(e){console.error('apiBoot',e);toast('サーバーにつながりませんでした。時間をおいて開き直してください')}
+  try{await ensureTok();await apiPull(true);if(S.pendGift){const c=S.pendGift;S.pendGift=null;const a=S.apps.find(x=>x.code===c);if(a){sel=a.id;try{const r=await apiPost('gift',{code:c});if(r.gift)toast(`シェア特典：${a.name}を1株もらいました`)}catch(e){}renderAll()}}if(S.pendRedeem){const c=S.pendRedeem;S.pendRedeem=null;setTimeout(()=>giftSheet(c),600)}}catch(e){console.error('apiBoot',e);toast('サーバーにつながりませんでした。時間をおいて開き直してください')}
   setInterval(()=>{if(document.hidden||apiBusy)return;const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
     if($('gx').classList.contains('on')||$('sheet').classList.contains('on')||$('saveX')||$('ipoX')||$('invX')||$('saveFx'))return;apiPull(false)},15000);
   // 売買
@@ -2094,8 +2133,8 @@ async function apiBoot(){
   document.addEventListener('change',async e=>{const id=e.target&&e.target.id;if(id!=='myIc'&&id!=='myOg')return;e.stopImmediatePropagation();const f=e.target.files[0];e.target.value='';
     try{const data=id==='myIc'?await readIcon(f):await readOg(f);await apiPost('image',{kind:id==='myIc'?'img':'og',data});renderAll();toast(id==='myIc'?'アイコンを変えました':'リンク画像を変えました')}catch(err){toast(err.message||err)}},true);
 }
-const FIRST=(()=>{try{return !localStorage.getItem(KEY)}catch(e){return false}})();S=load();ensureSelf(S);upgradeBots(S);S.apps.forEach(a=>{if(!a.rv){if(a.mine){a.q=3.6;a.rv={s:0,n:0};rvCalc(a)}else rvInit(a)}});save();initChart();renderAll();renderAcct();if(fromAdmin()){}else if(fromOwn()){}else if(/[#&]inv=/.test(location.hash)){fromInvite()}else if(/[#&?]s=\d/.test(location.hash+location.search)){fromShare();renderAll()}else if(FIRST){save();setTimeout(welcome,500)}
-window.addEventListener('hashchange',()=>{if(fromAdmin()||fromOwn())return;if(/[#&]inv=/.test(location.hash)){fromInvite();return}if(/[#&]s=\d/.test(location.hash)){fromShare();renderAll()}});
+const FIRST=(()=>{try{return !localStorage.getItem(KEY)}catch(e){return false}})();S=load();ensureSelf(S);upgradeBots(S);S.apps.forEach(a=>{if(!a.rv){if(a.mine){a.q=3.6;a.rv={s:0,n:0};rvCalc(a)}else rvInit(a)}});save();initChart();renderAll();renderAcct();if(fromAdmin()){}else if(fromOwn()){}else if(fromGift()){}else if(/[#&]inv=/.test(location.hash)){fromInvite()}else if(/[#&?]s=\d/.test(location.hash+location.search)){fromShare();renderAll()}else if(FIRST){save();setTimeout(welcome,500)}
+window.addEventListener('hashchange',()=>{if(fromAdmin()||fromOwn()||fromGift())return;if(/[#&]inv=/.test(location.hash)){fromInvite();return}if(/[#&]s=\d/.test(location.hash)){fromShare();renderAll()}});
 }
 </script>
 </body>
