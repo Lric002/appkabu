@@ -201,6 +201,7 @@ details.opt{margin-top:10px;border-top:1px solid #eceef1;padding-top:8px}details
 .badgeimg{width:100%;max-width:360px;display:block;margin:8px 0;border-radius:8px}
 .pri{width:100%;background:var(--ink);color:#fff;font-weight:700;padding:12px 0;border-radius:8px;margin-top:14px}
 .pri:disabled{opacity:.35}
+.plays{font-size:12px;color:var(--sub,#6b7280);text-align:center;margin:6px 0 2px}
 .t2{width:100%;border-collapse:collapse;font-size:13px}
 .t2 td{padding:7px 0;border-bottom:1px solid var(--line)}
 .t2 td:last-child{text-align:right;font-family:var(--f);font-weight:600}
@@ -1112,7 +1113,11 @@ const API=location.hostname.endsWith('github.io')?null:'/api'; // 本番版で�
 function mkApp(a,id,day){return{id,code:String(1301+id*7),name:a[0],univ:a[1],color:a[2],mark:a[3],sec:a[4],desc:a[5],rating:a[6],reviews:a[7],q:a[6],rv:null,upd:a[8],growth:a[9],ctr:rnd(.08,.2),ipo:day,views:0,opens:0,flow:0,vol:0,mine:false,lastUpd:day,bars:[],plat:a[10]||'ios',url:URLS[a[0]]||'',speed:Math.round(rnd(60,98)),ver:[1,0],log:[],ex:EXTRA[a[0]]||null,br:BRAND[a[0]]||null,founder:id<LIST_MAX,verified:true}}
 const last=a=>a.bars.length?a.bars[a.bars.length-1].c:100;
 function quality(a){const n=a.reviews,tr=(a.rating*n+3.5*20)/(n+20);return c01((tr-3.3)/1.6)*.35+c01((a.growth+.05)/.3)*.3+c01(a.upd/6)*.2+c01(a.ctr/.3)*.15}
-const fair=a=>40+quality(a)*260;
+// 遊ばれた回数（「遊ぶ」ボタン）：直近7日の回数が多いほど株価の目安が上がる（最大+40%）
+function plays7(a){const P=a.pd7;if(!P)return 0;let n=0;for(const d in P)if(+d>S.day-7)n+=P[d];return n}
+function playScore(a){return c01(Math.log10(1+plays7(a))/2.5)}
+function addPlay(a){a.plays=(a.plays||0)+1;const P=a.pd7=a.pd7||{};P[S.day]=(P[S.day]||0)+1;for(const d in P)if(+d<=S.day-7)delete P[d]}
+const fair=a=>(40+quality(a)*260)*(1+.4*playScore(a));
 function news(t){const m=S.apps.find(x=>t.includes(x.name));S.news.unshift({day:S.day,t,id:m?m.id:null});S.news=S.news.slice(0,100)}
 function makeBar(a,day,ch,vol){ // 1日の値動きを8つの小さな動きで作る
   const o=last(a),c=+(o*(1+ch)).toFixed(1);const path=[o];
@@ -1379,7 +1384,7 @@ function renderAll(path){try{renderAcct()}catch(e){}
   const ch=chg(a),prev=a.bars.length>1?a.bars[a.bars.length-2].c:last(a);
   $('fPx').textContent=fmt(last(a),1);$('fPx').className='px num '+cls(ch);
   $('fCh').innerHTML=`<span class="${cls(ch)}">${ch>=0?'+':''}${fmt(last(a)-prev,1)}（${pct(ch)}）</span>`;
-  $('fSub').textContent=`${S.day}日目の終値・前日比　株主 ${holders(a)}人　★${a.rating.toFixed(1)}`;
+  $('fSub').textContent=`${S.day}日目の終値・前日比　株主 ${holders(a)}人　★${a.rating.toFixed(1)}${realUrl(a)?`　▶ 遊ばれた ${fmt(a.plays||0)}回`:''}`;
   $('fdesc').innerHTML=`<span>${esc(a.br?a.br.tag:a.desc)}</span><button id="fd2">アプリ紹介 ›</button>`;$('fd2').onclick=()=>detail(a);$('fPlay').innerHTML=playBtn(a);bindPlay($('fPlay'));
   $('ctaPx').textContent=`${fmt(last(a),1)}コイン`;
   // carousels
@@ -1424,7 +1429,8 @@ function realUrl(a){return a.url&&/^https:\/\//.test(a.url)?a.url:''}
 function hostOf(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return''}}
 function playLabel(a){return a.sec===0?'このゲームで遊ぶ':a.plat==='web'?'このアプリを使ってみる':'App Storeで見る'}
 function playBtn(a,cls2=''){const u=realUrl(a);if(!u)return'';return`<a class="playb ${cls2}" href="${esc(u)}" target="_blank" rel="noopener noreferrer" data-play="${a.id}"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>${playLabel(a)}<small>${esc(hostOf(u))}</small></a>`}
-function bindPlay(root){root.querySelectorAll('[data-play]').forEach(e=>e.onclick=()=>{const a=S.apps[+e.dataset.play];a.opens++;save()})}
+function countPlay(a){a.opens++;if(API){apiPost('play',{id:a.id}).then(()=>{liveNow=true;try{renderAll()}catch(e){}finally{liveNow=false}}).catch(()=>{})}else if(a.id!==S.myApp){addPlay(a)}save()}
+function bindPlay(root){root.querySelectorAll('[data-play]').forEach(e=>e.onclick=()=>countPlay(S.apps[+e.dataset.play]))}
 function linkHead(a){const og=ogOf(a),u=realUrl(a);
   if(og)return`<div class="lhd"><img src="${og}" alt=""></div>`;
   return`<div class="lhd auto" style="--c:${a.color}"><div class="lhi">${icon(a,64)}</div><div class="lht"><b>${esc(a.name)}</b><span>${esc(a.br?a.br.tag:a.desc)}</span>${u?`<small>${esc(hostOf(u))}</small>`:''}</div></div>`}
@@ -1436,7 +1442,7 @@ function detail(a){const ex=a.ex||['—',1,'—','—',['—'],''],B=a.bars,b=a.
     <h4>使っている人の声</h4>${b.voices.map(v=>`<div class="voice" style="background:${b.c3};color:${b.ink}">${esc(v[1])}<small>${esc(v[0])}</small></div>`).join('')}
     <h4>これから</h4><ul class="road">${b.road.map(r=>`<li><span style="color:${b.c1}">${esc(r[0])}</span>${esc(r[1])}</li>`).join('')}</ul>${b.real?'<p class="note">※数字は実際に上場したときの記録です</p>':'<p class="note">※見本の数字と声は架空です</p>'}`
    :`<p style="margin:0 0 6px">${esc(a.desc)}</p><h4>できること</h4><ul class="f">${ex[4].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
-  openSheet(shd('アプリ紹介')+`<div class="dt ${ogOf(a)?'hasog':''}">${linkHead(a)}${playBtn(a,'big')}<div class="fh" style="display:flex;gap:10px;align-items:center;margin:12px 0">${icon(a,44)}<div><b style="font-size:17px">${esc(a.name)}</b><small style="display:block;color:var(--sub);font-size:12px">${a.code}・${esc(a.univ)}・${a.plat==='web'?'Webアプリ':'iPhoneアプリ'}・${SEC[a.sec]}</small><div class="badges">${a.founder?'<span class="bdg">創業銘柄</span>':''}${a.proxy?(a.verified?'<span class="bdg ok">代行上場・本人確認済み</span>':'<span class="bdg w">代行上場・本人確認まだ</span>'):''}</div></div></div>
+  openSheet(shd('アプリ紹介')+`<div class="dt ${ogOf(a)?'hasog':''}">${linkHead(a)}${playBtn(a,'big')}${realUrl(a)?`<div class="plays">▶ これまで ${fmt(a.plays||0)}回 遊ばれました（直近7日 ${fmt(plays7(a))}回）</div>`:''}<div class="fh" style="display:flex;gap:10px;align-items:center;margin:12px 0">${icon(a,44)}<div><b style="font-size:17px">${esc(a.name)}</b><small style="display:block;color:var(--sub);font-size:12px">${a.code}・${esc(a.univ)}・${a.plat==='web'?'Webアプリ':'iPhoneアプリ'}・${SEC[a.sec]}</small><div class="badges">${a.founder?'<span class="bdg">創業銘柄</span>':''}${a.proxy?(a.verified?'<span class="bdg ok">代行上場・本人確認済み</span>':'<span class="bdg w">代行上場・本人確認まだ</span>'):''}</div></div></div>
    <h4>どんなアプリ？</h4>${brand}<h4>開発者のひとこと</h4><p class="quote">${esc(ex[5])}</p>
    <h4>基本情報</h4><div class="kv2"><span>開発者</span><b>${esc(ex[0])}</b><span>チーム</span><b>${ex[1]}人</b><span>対象</span><b>${esc(ex[2])}</b><span>料金</span><b>${esc(ex[3])}</b><span>バージョン</span><b>${a.ver.join('.')}</b><span>上場</span><b>${a.ipo<1?'開始時から':a.ipo+'日目'}</b></div>
    <h4>アプリの実力</h4><div class="kv2"><span>評価（ゲーム内レビュー）</span><b>★${a.rating.toFixed(1)}（${fmt(a.reviews)}件）</b><span>伸び（週）</span><b class="${cls(a.growth)}">${pct(a.growth)}</b><span>月の更新</span><b>${a.upd}回</b><span>アプリ紹介→${a.plat==='web'?'サイト':'ストア'}</span><b>${(rate*100).toFixed(1)}%</b>${a.plat==='web'?`<span>表示の速さ</span><b>${a.speed}点</b>`:''}</div>
@@ -1449,7 +1455,7 @@ function detail(a){const ex=a.ex||['—',1,'—','—',['—'],''],B=a.bars,b=a.
    <button class="go" id="dBuy" style="margin-top:8px">この銘柄を買う</button>
    <button class="pri" id="dShare" style="background:#fff;color:var(--ink);border:1px solid #d6d9de;margin-top:8px">この銘柄をシェア（見た人は1株もらえる）</button>
    ${a.proxy&&!a.verified?'<button class="pri" id="dClaim" style="background:#fff;color:var(--ink);border:1px dashed #b9c0c7;margin-top:8px">これは自分のアプリです（オーナーコードを入れる）</button>':''}${adminBox(a)}</div>`);bindAdmin(a);
-  bindSheet();bindPlay($('sheetBody'));if($('dStore'))$('dStore').onclick=()=>{a.opens++;save();if(a.url&&/^https:\/\//.test(a.url)){window.open(a.url,'_blank','noopener,noreferrer');return}toast('見本のアプリなので開けません')};$('dBuy').onclick=()=>buy(a,1);$('sheetBody').querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const n=+b.dataset.rv;S.myRv=S.myRv||{};if(S.myRv[a.id]||a.id===S.myApp)return;S.myRv[a.id]=n;addRv(a,n);save();toast(`★${n}をつけました（いまの評価 ★${a.rating.toFixed(1)}）`);detail(a);renderAll()});$('dShare').onclick=()=>shareStock(a);if($('dClaim'))$('dClaim').onclick=()=>claimSheet(a)}
+  bindSheet();bindPlay($('sheetBody'));if($('dStore'))$('dStore').onclick=()=>{countPlay(a);if(a.url&&/^https:\/\//.test(a.url)){window.open(a.url,'_blank','noopener,noreferrer');return}toast('見本のアプリなので開けません')};$('dBuy').onclick=()=>buy(a,1);$('sheetBody').querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const n=+b.dataset.rv;S.myRv=S.myRv||{};if(S.myRv[a.id]||a.id===S.myApp)return;S.myRv[a.id]=n;addRv(a,n);save();toast(`★${n}をつけました（いまの評価 ★${a.rating.toFixed(1)}）`);detail(a);renderAll()});$('dShare').onclick=()=>shareStock(a);if($('dClaim'))$('dClaim').onclick=()=>claimSheet(a)}
 
 function buy(a,sd){side=sd;const h=S.me.pos[a.id],mine=a.id===S.myApp;
   const mb=maxBuy(a),def=sd>0?Math.max(1,Math.min(10,mb)):(h?h.q:1);
@@ -1475,7 +1481,7 @@ function renderDev(){$('listInfo').innerHTML=`<b>上場のルール</b><br>・�
   $('listBtn').disabled=true;$('listBtn').textContent='上場済みです';
   const a=S.apps[S.myApp],ok=S.day>=a.ipo,ip=invProfit();if(a.waiting||a.delisted){box.innerHTML=`<div class="sh" style="margin-top:4px"><h2>${esc(a.name)}</h2><small>${a.waiting?'順番待ち':'上場廃止'}</small></div><p class="note">${a.waiting?`上場数が${LIST_MAX}社に達しています。どこかが上場廃止になって枠が空いたら、次の日に上場します。`:`${a.delisted}日目に上場廃止になりました。`}</p>`;return}
   box.innerHTML=`<div class="sh" style="margin-top:4px"><h2>${esc(a.name)}</h2><small>${ok?`株価 ${fmt(last(a),1)}`:'明日上場'}</small></div>
-  <table class="t2"><tr><td>株主</td><td>${holders(a)}人</td></tr><tr><td>アプリ紹介を見た</td><td>${a.views}</td></tr><tr><td>ストアを開いた</td><td>${a.opens}</td></tr></table>
+  <table class="t2"><tr><td>株主</td><td>${holders(a)}人</td></tr><tr><td>アプリ紹介を見た</td><td>${a.views}</td></tr><tr><td>遊ばれた回数（累計）</td><td>${fmt(a.plays||0)}回</td></tr><tr><td>遊ばれた回数（直近7日）</td><td>${fmt(plays7(a))}回</td></tr></table>
   <button class="btn" id="devUpd" style="margin-top:10px">アップデートを出した</button> <label class="btn icbtn" for="myIc" style="margin-top:10px">アイコンを変える</label><input id="myIc" type="file" accept="image/*" hidden> <label class="btn icbtn" for="myOg" style="margin-top:10px">リンク画像を変える</label><input id="myOg" type="file" accept="image/*" hidden>
   <div class="sh" style="margin-top:18px"><h2>株価バッジ</h2><small>サイトやXのプロフに貼れる画像</small></div>${badgeHTML(a)}
   <div class="sh" style="margin-top:18px"><h2>自社株買い</h2></div>
