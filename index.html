@@ -1694,11 +1694,13 @@ function gInfo(){const g=gs(),B=curBet(),f=canFree()&&B.m===1,M=gMax();renderBet
  $('gSpin').innerHTML=f?'回す<small>無料</small>':`回す<small>${fmt(B.c)}コイン${B.m>1?'・株数×'+B.m:''}</small>`;$('gSpin').classList.toggle('free',f);
  $('gSpin').disabled=gBusy||(!f&&((!GOD()&&g.paid>=M)||S.me.cash<B.c));
  $('gInfo').innerHTML=(GOD()?'無制限モード：回数の制限なし（×1は無料）。':f?'1日1回、無料で株がもらえます（×1のとき）。':(g.paid>=M?`きょうのコインで回せる分（${M}回）は終わりです。「次の日へ」で無料がまた回せます。`:`コインであと<b>${M-g.paid}</b>回（持っているコイン ${fmt(S.me.cash)}）。`))+`<br><span class="lim">1日の上限 ${M}回（基本5＋レベル${Math.min(5,gLv()-1)}＋総資産${gAssetB()}）</span>`}
-function pickStock(r){const L=live().filter(x=>!isMine(x.id)).sort((p,q)=>last(q)-last(p)),n=L.length,h=Math.ceil(n/2),rnd=(a,b)=>L[a+Math.floor(Math.random()*Math.max(1,b-a))];
+// ガチャで配るのは実在アプリ（遊べるURLがある銘柄）だけ。1つもなければ全部から
+function gachaPool(){const R=live().filter(x=>realUrl(x));return R.length?R:live()}
+function pickStock(r){const P=gachaPool(),M=P.filter(x=>!isMine(x.id)),L=(M.length?M:P).sort((p,q)=>last(q)-last(p)),n=L.length,h=Math.ceil(n/2),rnd=(a,b)=>L[Math.min(n-1,a+Math.floor(Math.random()*Math.max(1,b-a)))];
  // 株価の順位で決める: 神=株価1位 / 激レア=2〜4位 / レア=5位〜上位半分 / ノーマル=下位半分
  if(r==='UR')return L[0];if(r==='SR')return rnd(1,Math.min(4,n));if(r==='R')return rnd(Math.min(4,n-1),Math.max(h,5));return rnd(h,n)}
 function rollR(){let x=Math.random()*100;for(const k of RK){x-=GR[k].w;if(x<0)return k}return'N'}
-function resetStage(){[0,1,2].forEach(stopRoll);syms=live();[0,1,2].forEach(i=>{const el=$('r'+i);el.className='reel';el.innerHTML=symHTML(rollStar())});$('gBoard').classList.remove('hot');document.querySelector('.reels').className='reels';$('gx').classList.remove('rush');setHold('w');mas('');lines('');$('gPush').hidden=true;document.querySelectorAll('#gx .win-t,#gx .g3').forEach(e=>e.remove());$('gx').classList.remove('zone','zone-rb','frz')}
+function resetStage(){[0,1,2].forEach(stopRoll);syms=gachaPool();[0,1,2].forEach(i=>{const el=$('r'+i);el.className='reel';el.innerHTML=symHTML(rollStar())});$('gBoard').classList.remove('hot');document.querySelector('.reels').className='reels';$('gx').classList.remove('rush');setHold('w');mas('');lines('');$('gPush').hidden=true;document.querySelectorAll('#gx .win-t,#gx .g3').forEach(e=>e.remove());$('gx').classList.remove('zone','zone-rb','frz')}
 function openGacha(){$('gGod').hidden=!GOD();$('gGod').textContent=EVT()?`引き放題 あと${evtMin()}分`:'無制限';$('gx').classList.add('on');$('gRes').classList.remove('on');$('gCtl').style.display='';$('gMsg').textContent='';gFast=false;resetStage();gLimitCheck();gInfo()}
 function closeGacha(){if(gBusy)return;[0,1,2].forEach(stopRoll);$('gx').classList.remove('on');renderAll()}
 function waitPush(ms){return new Promise(res=>{const b=$('gPush');b.hidden=false;let done=false,n=0;const fin=()=>{if(done)return;done=true;b.hidden=true;res()};b.onclick=()=>{n++;SND.pop();buzz(30);fx('gx','quake',300);if(n>=3)fin()};setTimeout(fin,gFast?50:ms)})}
