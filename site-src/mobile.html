@@ -57,7 +57,7 @@ input,select,textarea{font:inherit;color:inherit}
 .feat .fh .nm{flex:1;min-width:0}
 .feat .fgo{display:flex;align-items:center;gap:10px;flex:1;min-width:0;color:inherit;text-decoration:none;text-align:inherit;font:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .feat .fgo:active{opacity:.6}
-.fgo-i{font-size:.7em;color:var(--sub);margin-left:4px;font-weight:600}
+.fpxtap{cursor:pointer;-webkit-tap-highlight-color:transparent}.fpxtap:active{opacity:.6}
 .feat .fh b{font-size:17px;font-weight:700}
 .feat .fh small{display:block;color:var(--sub);font-size:12px}
 .star{font-size:20px;color:#c7cbd1;padding:4px}.star.on{color:var(--gold)}
@@ -853,8 +853,8 @@ tl-x.in-drop{animation:tldrop .5s cubic-bezier(.3,1.6,.5,1) both}
 
   <section class="sec feat" id="feat">
     <div class="fh" id="fh"></div>
-    <div class="pxrow"><span class="px num" id="fPx">0</span><span class="yen">コイン</span><span class="ch" id="fCh"></span></div>
-    <div class="pxsub" id="fSub"></div>
+    <div class="fpxtap" id="fPxTap" role="button" tabindex="0" aria-label="アプリ紹介を開く"><div class="pxrow"><span class="px num" id="fPx">0</span><span class="yen">コイン</span><span class="ch" id="fCh"></span></div>
+    <div class="pxsub" id="fSub"></div></div>
     <div id="fPlay"></div>
     <div class="ctl">
       <div class="seg" id="ctype"><button data-ct="line">ライン</button><button data-ct="candle" class="on">ローソク足</button></div>
@@ -1376,9 +1376,9 @@ function renderAll(path){try{renderAcct()}catch(e){}
   renderBanner();renderGcard();renderTape();
   // featured
   const on=S.watch.includes(a.id);
-  const fu=realUrl(a),fin=`${icon(a,40)}<div class="nm"><b>${esc(a.name)}${fu?'<span class="fgo-i" aria-hidden="true">↗</span>':''}</b><small>${a.code}・${esc(a.univ)}・${a.plat==='web'?'Webアプリ':'iPhoneアプリ'}・${SEC[a.sec]}</small></div>`;
-  $('fh').innerHTML=`${fu?`<a class="fgo" href="${esc(fu)}" target="_blank" rel="noopener noreferrer" data-play="${a.id}" aria-label="${esc(a.name)}を開く">${fin}</a>`:`<button class="fgo" id="fgoD" aria-label="${esc(a.name)}のアプリ紹介">${fin}</button>`}<button class="star ${on?'on':''}" id="star" aria-label="ウォッチ">${on?'★':'☆'}</button>`;
-  bindPlay($('fh'));if($('fgoD'))$('fgoD').onclick=()=>detail(a);
+  const fin=`${icon(a,40)}<div class="nm"><b>${esc(a.name)}</b><small>${a.code}・${esc(a.univ)}・${a.plat==='web'?'Webアプリ':'iPhoneアプリ'}・${SEC[a.sec]}</small></div>`;
+  $('fh').innerHTML=`<button class="fgo" id="fgoD" aria-label="${esc(a.name)}のアプリ紹介">${fin}</button><button class="star ${on?'on':''}" id="star" aria-label="ウォッチ">${on?'★':'☆'}</button>`;
+  $('fgoD').onclick=()=>detail(a);$('fPxTap').onclick=()=>detail(a);
   $('star').onclick=()=>{const i=S.watch.indexOf(a.id);if(i<0)S.watch.push(a.id);else S.watch.splice(i,1);save();renderAll();toast(i<0?'ウォッチに追加しました':'ウォッチから外しました')};
   const ch=chg(a),prev=a.bars.length>1?a.bars[a.bars.length-2].c:last(a);
   $('fPx').textContent=fmt(last(a),1);$('fPx').className='px num '+cls(ch);
