@@ -16,7 +16,7 @@ export default async function handler(req,res){const t0=Date.now();
       // 連打の制限（10秒に20回まで）
       const now=Date.now();U.rl=U.rl||{t:0,n:0};if(now-U.rl.t>10000){U.rl={t:now,n:0}}if(++U.rl.n>20)throw new Err('操作が速すぎます。少し待ってください',429);
       const S=ctx.S,n0=S.apps.length,before=S.apps.map(a=>JSON.stringify(a));
-      const r=await f({...ctx,b});const user=publicUser({...U,me:S.me,myApp:S.myApp,myRv:S.myRv});const result={...r,marketChanged:undefined};
+      const r=await f({...ctx,b});const user=publicUser({...U,me:S.me,myApp:S.myApp,myApps:S.myApps,myRv:S.myRv});const result={...r,marketChanged:undefined};
       // 銘柄の数が変わる操作・運営の操作は全部送る。それ以外は変わった銘柄＋最新の足だけ（軽い）
       if(admin||S.apps.length!==n0||['list','claim'].includes(op))return{...r,result,market:publicMarket(S),user};
       const apps=S.apps.filter((a,i)=>JSON.stringify(a)!==before[i]);

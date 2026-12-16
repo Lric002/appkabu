@@ -4,7 +4,7 @@ export default async function handler(req,res){const t0=Date.now();
   try{
     if(req.method!=='GET')return send(res,405,{error:'GET only'});
     const uid=await auth(req);const lite=req.query&&req.query.lite==='1';
-    const out=await withMarket(async({S,U})=>{const user=U?publicUser({...U,me:S.me,myApp:S.myApp,myRv:S.myRv}):undefined;
+    const out=await withMarket(async({S,U})=>{const user=U?publicUser({...U,me:S.me,myApp:S.myApp,myApps:S.myApps,myRv:S.myRv}):undefined;
       if(lite)return{lite:liteOf(S),user};
       return{market:publicMarket(S),user}},{userId:uid,read:true});
     res.setHeader('Server-Timing',`app;dur=${Date.now()-t0}`);res.setHeader('X-Where',where());
