@@ -3,7 +3,7 @@
 # 本番用のOGP・CSP・クリックジャッキング対策を入れる。
 import re,sys,os
 D=os.path.dirname(os.path.abspath(__file__))
-s=open(os.path.join(D,'../mobile/index.html'),encoding='utf-8').read()
+s=open(os.path.join(D,'site-src/mobile.html'),encoding='utf-8').read()
 head=open(os.path.join(D,'head_ogp.html'),encoding='utf-8').read()
 def rep(a,b,cnt=1):
     global s
