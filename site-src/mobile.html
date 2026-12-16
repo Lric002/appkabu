@@ -1635,7 +1635,7 @@ SND.rush=()=>{[392,523,659,784,1047].forEach((f,i)=>tone(f,.12,'square',.07,i*.0
 SND.ok=()=>[880,1175].forEach((f,i)=>tone(f,.12,'square',.06,i*.08));
 SND.ng=()=>[392,294].forEach((f,i)=>tone(f,.22,'triangle',.07,i*.16));
 SND.rushend=()=>[784,659,523,659,784,1047].forEach((f,i)=>tone(f,.16,'triangle',.07,i*.11));
-const RUSH_CONT=.6,RUSH_MAX=8;
+const RUSH_CONT=.87,RUSH_MAX=8;
 function frame(r){const R=document.querySelector('.reels');R.classList.remove('f-N','f-R','f-SR','f-UR');if(r)R.classList.add('f-'+r)}
 function tapWait(el,ms){return new Promise(res=>{let done=false;const fin=()=>{if(done)return;done=true;el.onclick=null;res()};el.onclick=fin;setTimeout(fin,gFast?60:ms)})}
 async function rushIntro(){const vb=document.createElement('div');vb.className='vball';vb.innerHTML='<div class="ball"></div><div class="v">V</div>';$('gx').appendChild(vb);SND.chance();await sleep(950);SND.don();fx('gFlash','go');vb.remove();const ov=document.createElement('div');ov.className='rushov';ov.innerHTML=`<div class="rl"></div><div class="rt1">${TL('株RUSH','red',{size:64})}</div><div class="rt2">${TL('突 入','gold',{m:1,size:58})}</div><div class="rpill">毎回 株獲得　継続率 60%</div><div class="rtap">タップでスタート</div>`;$('gx').appendChild(ov);
