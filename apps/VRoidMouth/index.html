@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VRoid 口の形ラボ</title>
+<meta name="claude:search" content="VRoidのVRMキャラクターの口の形を試す3Dビューア。AivisSpeechの声に合わせたリップシンクにも対応。隠れていた口と歯の形をプリセットやスライダーで混ぜ、ひらがなの文を口パクで再生して今までの5母音だけの口パクと比べられる。リップシンク、表情エディタ。">
+<style>
+  :root { --bg:#14161c; --panel:#1d2029; --line:#2c303c; --text:#e9ebf1; --sub:#9aa1b2; --acc:#7fd1ff; --acc2:#ffb4d6; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  #app { display:grid; grid-template-columns: 1fr 380px; height:100vh; }
+  #view { position:relative; overflow:hidden; }
+  canvas { display:block; }
+  #drop { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; color:var(--sub); font-size:15px; line-height:1.8; }
+  #drop.hide { display:none; }
+  #drop b { color:var(--text); font-size:20px; }
+  #view.dragover { outline:3px dashed var(--acc); outline-offset:-12px; }
+  #side { background:var(--panel); border-left:1px solid var(--line); overflow-y:auto; padding:14px 16px 40px; }
+  h2 { font-size:13px; letter-spacing:.08em; color:var(--sub); margin:22px 0 8px; font-weight:600; }
+  h2:first-child { margin-top:4px; }
+  button, .btn { background:#2a2f3c; color:var(--text); border:1px solid #3a4050; border-radius:8px; padding:7px 10px; font-size:13px; cursor:pointer; font-family:inherit; }
+  button:hover, .btn:hover { border-color:var(--acc); }
+  button.on { background:#1f4a63; border-color:var(--acc); }
+  .presets { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .presets button { padding:8px 4px; line-height:1.3; }
+  .presets button small { display:block; color:var(--sub); font-size:10px; }
+  .row { display:grid; grid-template-columns: 112px 1fr 34px; align-items:center; gap:8px; margin:3px 0; font-size:12.5px; }
+  .row label { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row label small { color:var(--sub); font-size:10px; display:block; }
+  .row span { text-align:right; color:var(--sub); font-variant-numeric:tabular-nums; font-size:11px; }
+  .row.new label { color:var(--acc2); }
+  input[type=range] { width:100%; accent-color:var(--acc); }
+  textarea { width:100%; background:#12141a; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px; font-size:14px; font-family:inherit; resize:vertical; }
+  .bar { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .note { color:var(--sub); font-size:11.5px; line-height:1.6; margin:6px 0; }
+  #status { transition:opacity .6s; position:absolute; left:14px; bottom:12px; font-size:12px; color:var(--sub); background:rgba(0,0,0,.35); padding:5px 9px; border-radius:6px; }
+  #now { position:absolute; left:50%; top:16px; transform:translateX(-50%); font-size:28px; font-weight:700; letter-spacing:.1em; background:rgba(10,12,18,.7); padding:2px 16px; border-radius:10px; min-width:60px; text-align:center; min-height:44px; }
+  #now:empty { display:none; }
+  .legend { font-size:11px; color:var(--sub); margin-bottom:6px; }
+  .legend i { font-style:normal; color:var(--acc2); }
+  @media (max-width: 800px) { #app { grid-template-columns:1fr; grid-template-rows: 55vh 1fr; } #side { border-left:none; border-top:1px solid var(--line);} }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="view">
+    <div id="drop">
+      <b>VRoidのVRMファイルをここにドロップ</b>
+      <div>またはボタンから選んでください（ファイルはこのパソコンの中だけで読み込みます）</div>
+      <label class="btn">VRMを選ぶ<input id="file" type="file" accept=".vrm" hidden></label>
+    </div>
+    <div id="now"></div>
+    <div id="status">VRM未読み込み</div>
+  </div>
+  <div id="side">
+    <h2>プリセット（隠れた口の形を混ぜたもの）</h2>
+    <div class="presets" id="presets"></div>
+    <div class="bar">
+      <input id="presetName" placeholder="保存する名前" style="flex:1;min-width:120px;background:#12141a;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px;font-size:16px"><button id="savePreset">いまの形を保存</button>
+      <button id="copyJson">数値をコピー</button>
+      <button id="reset">リセット</button>
+    </div>
+
+    <h2>しゃべらせて比べる</h2>
+    <textarea id="text" rows="2">こんにちは、シロです。きょうも、いっしょにがんばろうね！</textarea>
+    <div class="note">ひらがな・カタカナで入れてください（漢字はまだ読めません）。</div>
+    <div class="bar">
+      <button id="speakNew" class="on">▶ 新しい口パク</button>
+      <button id="speakOld">▶ 今までの口パク（5母音だけ）</button>
+    </div>
+    <div class="row" style="margin-top:10px"><label>話す速さ</label><input id="rate" type="range" min="0.6" max="1.6" step="0.05" value="1"><span id="rateV">1.00</span></div>
+    <div class="row"><label>気分</label>
+      <select id="mood" style="grid-column: span 2; background:#12141a; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:4px;">
+        <option value="neutral">ふつう</option><option value="joy" selected>うれしい</option><option value="fun">たのしい</option><option value="sorrow">しょんぼり</option><option value="angry">むっ</option><option value="surprised">びっくり</option>
+      </select></div>
+    <div class="row"><label>口の動きの大きさ</label><input id="amp" type="range" min="0.4" max="1.3" step="0.05" value="1"><span id="ampV">1.00</span></div>
+    <label class="note"><input id="blink" type="checkbox" checked> 自動まばたき</label>
+
+    <h2>本物の声でしゃべらせる（AivisSpeech）</h2>
+    <div id="aivisBox">
+      <div class="note" id="aivisState">AivisSpeechを確認中…</div>
+      <textarea id="vtext" rows="3">こんばんは、シロです。今日は本物の声に合わせて、口を動かしてみるね！</textarea>
+      <div class="note">漢字もそのまま読めます。音ごとのタイミングをAivisSpeechから受け取って、口をぴったり合わせます。</div>
+      <div class="row"><label>声</label><select id="speaker" style="grid-column: span 2; background:#12141a; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:4px;"></select></div>
+      <div class="row"><label>声の速さ</label><input id="vrate" type="range" min="0.7" max="1.5" step="0.05" value="1.05"><span id="vrateV">1.05</span></div>
+      <div class="row"><label>音量</label><input id="vvol" type="range" min="0" max="1" step="0.05" value="1"><span id="vvolV">1.00</span></div>
+      <label class="note"><input id="useVol" type="checkbox" checked> 声の大きさでも口の開きを変える</label>
+      <div class="bar">
+        <button id="vspeakNew" class="on">▶ 声＋新しい口パク</button>
+        <button id="vspeakOld">▶ 声＋今までの口パク</button>
+        <button id="beep">音のテスト（ピー）</button>
+      </div>
+    </div>
+
+    <h2>口の形を1つずつ動かす</h2>
+    <div class="legend"><i>ピンク</i>＝今まで使っていなかった（隠れていた）形</div>
+    <div id="sliders"></div>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+  "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.6.1/lib/three-vrm.module.min.js"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+
+// ---------- 口と歯の形（VRoid書き出しの名前 → 表示名）----------
+const SHAPES = [
+  ['Fcl_MTH_A','あ','5母音'], ['Fcl_MTH_I','い','5母音'], ['Fcl_MTH_U','う','5母音'], ['Fcl_MTH_E','え','5母音'], ['Fcl_MTH_O','お','5母音'],
+  ['Fcl_MTH_Close','口を閉じる','ん・ま・ぱ'], ['Fcl_MTH_Small','口を小さく','すぼめる'], ['Fcl_MTH_Large','口を大きく','大声'],
+  ['Fcl_MTH_Up','口角を上げる',''], ['Fcl_MTH_Down','口角を下げる',''], ['Fcl_MTH_Neutral','ふつうの口',''],
+  ['Fcl_MTH_Fun','たのしい口',''], ['Fcl_MTH_Joy','うれしい口',''], ['Fcl_MTH_Sorrow','かなしい口',''],
+  ['Fcl_MTH_Angry','怒った口',''], ['Fcl_MTH_Surprised','驚いた口',''],
+  ['Fcl_MTH_SkinFung','八重歯（肌）',''], ['Fcl_MTH_SkinFung_R','八重歯（肌・右）',''], ['Fcl_MTH_SkinFung_L','八重歯（肌・左）',''],
+  ['Fcl_HA_Fung1','歯：牙1',''], ['Fcl_HA_Fung1_Up','歯：牙1 上',''], ['Fcl_HA_Fung1_Low','歯：牙1 下',''],
+  ['Fcl_HA_Fung2','歯：牙2',''], ['Fcl_HA_Fung2_Up','歯：牙2 上',''], ['Fcl_HA_Fung2_Low','歯：牙2 下',''],
+  ['Fcl_HA_Fung3','歯：牙3',''], ['Fcl_HA_Fung3_Up','歯：牙3 上',''], ['Fcl_HA_Fung3_Low','歯：牙3 下',''],
+  ['Fcl_HA_Short','歯：短く',''], ['Fcl_HA_Short_Up','歯：上を短く',''], ['Fcl_HA_Short_Low','歯：下を短く',''],
+  ['Fcl_HA_Hide','歯を隠す',''],
+];
+const VOWELS = new Set(['Fcl_MTH_A','Fcl_MTH_I','Fcl_MTH_U','Fcl_MTH_E','Fcl_MTH_O']);
+// 目・眉（気分とまばたき用。スライダーは出さない）
+const EXTRA = ['Fcl_EYE_Close','Fcl_EYE_Joy','Fcl_EYE_Fun','Fcl_EYE_Sorrow','Fcl_EYE_Angry','Fcl_EYE_Surprised',
+  'Fcl_BRW_Joy','Fcl_BRW_Fun','Fcl_BRW_Sorrow','Fcl_BRW_Angry','Fcl_BRW_Surprised'];
+
+const PRESETS = [
+  ['あ',{A:1}],['い',{I:1}],['う',{U:1}],['え',{E:1}],['お',{O:1}],
+  ['ん・ま・ぱ',{Close:1},'唇を閉じる'],
+  ['小さく「い」',{I:.6,Small:.55},'ささやき'],
+  ['小さく「う」',{U:.7,Small:.6},'口をすぼめる'],
+  ['笑って「あ」',{A:.65,Joy:.55,eye:'joy'},'楽しい会話'],
+  ['笑って「い」',{I:.6,Fun:.6,eye:'fun'},'にこっ'],
+  ['大声「あ」',{A:1,Large:.7},'叫ぶ・歌う'],
+  ['驚いて「お」',{O:.75,Surprised:.6,eye:'surprised'},'えっ！？'],
+  ['困って「え」',{E:.5,Sorrow:.6,eye:'sorrow'},'うーん…'],
+  ['むっ',{Angry:.7,Close:.3,eye:'angry'},'不満'],
+  ['にやり',{Up:.8,Fun:.35,SkinFung_R:.8,eye:'fun'},'いたずら'],
+  ['への字',{Down:.9,eye:'sorrow'},'しょんぼり'],
+  ['ほほえみ',{Up:.55,Joy:.25,eye:'joy'},'聞いている顔'],
+  ['八重歯スマイル',{A:.35,Fun:.6,HA_Fung1:1,SkinFung:.6,eye:'fun'},'牙あり'],
+];
+
+// ---------- three.js ----------
+const view = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+view.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x14161c);
+const camera = new THREE.PerspectiveCamera(22, 1, 0.05, 50);
+camera.position.set(0, 1.35, 1.6);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.35, 0); controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x666677, 1.6));
+const dl = new THREE.DirectionalLight(0xffffff, 1.8); dl.position.set(0.6, 1.5, 1.2); scene.add(dl);
+function resize(){ const w=view.clientWidth,h=view.clientHeight; renderer.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+let vrm = null;
+let binds = {};           // 形の名前 → [{mesh, index}]
+const manual = {};        // スライダーで決めた値
+const live = {};          // しゃべり・まばたきで毎フレーム決まる値
+const statusEl = document.getElementById('status');
+
+const loader = new GLTFLoader();
+loader.register(p => new VRMLoaderPlugin(p));
+
+async function loadVRM(file, fname){
+  statusEl.textContent = '読み込み中…';
+  const url = URL.createObjectURL(file);
+  try {
+    const gltf = await loader.loadAsync(url);
+    if (vrm) { scene.remove(vrm.scene); VRMUtils.deepDispose(vrm.scene); }
+    vrm = gltf.userData.vrm;
+    VRMUtils.rotateVRM0(vrm);
+    scene.add(vrm.scene);
+    // 腕を下ろす
+    const h = vrm.humanoid;
+    h.getNormalizedBoneNode('leftUpperArm')?.rotation.set(0,0,-1.2);
+    h.getNormalizedBoneNode('rightUpperArm')?.rotation.set(0,0,1.2);
+    // 形の場所を集める（VRMの表情の表に出ていないものも全部）
+    binds = {};
+    vrm.scene.traverse(o => {
+      if (!o.isMesh || !o.morphTargetDictionary) return;
+      for (const [name, index] of Object.entries(o.morphTargetDictionary)) {
+        const key = name.replace(/^.*?\./,'');
+        (binds[key] ||= []).push({ mesh:o, index });
+      }
+    });
+    // 顔の高さにカメラを合わせる
+    const head = h.getNormalizedBoneNode('head');
+    if (head) { const p = new THREE.Vector3(); head.getWorldPosition(p); controls.target.set(0, p.y + 0.045, 0); camera.position.set(0, p.y + 0.06, 0.85); }
+    document.getElementById('drop').classList.add('hide');
+    const found = SHAPES.filter(s => binds[s[0]]).length;
+    const name = vrm.meta?.name || vrm.meta?.title || fname || file.name;
+    statusEl.textContent = `${name} ／ 口と歯の形 ${found}個を見つけました（VRMの表に出ているのは5母音だけ）`;
+    clearTimeout(window.__st); window.__st = setTimeout(() => statusEl.style.opacity = 0, 6000);
+    buildSliders();
+  } catch(e) {
+    console.error(e); statusEl.textContent = '読み込みに失敗しました：' + e.message;
+  } finally { URL.revokeObjectURL(url); }
+}
+
+const fileInput = document.getElementById('file');
+fileInput.onchange = () => fileInput.files[0] && loadVRM(fileInput.files[0]);
+view.addEventListener('dragover', e => { e.preventDefault(); view.classList.add('dragover'); });
+view.addEventListener('dragleave', () => view.classList.remove('dragover'));
+view.addEventListener('drop', e => { e.preventDefault(); view.classList.remove('dragover'); const f = e.dataTransfer.files[0]; if (f) loadVRM(f); });
+
+// ---------- スライダー ----------
+const slidersEl = document.getElementById('sliders');
+function buildSliders(){
+  slidersEl.innerHTML = '';
+  for (const [key, label, sub] of SHAPES) {
+    if (!binds[key]) continue;
+    const row = document.createElement('div');
+    row.className = 'row' + (VOWELS.has(key) ? '' : ' new');
+    row.innerHTML = `<label title="${key}">${label}${sub?`<small>${sub}</small>`:''}</label><input type="range" min="0" max="1" step="0.01" value="${manual[key]||0}" data-k="${key}"><span>${(manual[key]||0).toFixed(2)}</span>`;
+    const inp = row.querySelector('input'), sp = row.querySelector('span');
+    inp.oninput = () => { manual[key] = +inp.value; sp.textContent = (+inp.value).toFixed(2); };
+    slidersEl.append(row);
+  }
+}
+function syncSliders(){
+  slidersEl.querySelectorAll('input').forEach(i => { const v = manual[i.dataset.k]||0; i.value = v; i.nextElementSibling.textContent = v.toFixed(2); });
+}
+function setManual(obj){
+  for (const k of Object.keys(manual)) manual[k] = 0;
+  manualEye = obj.eye || null;
+  for (const [k,v] of Object.entries(obj)) if (k !== 'eye') manual[k.startsWith('Fcl_')?k:(k.startsWith('HA_')?'Fcl_'+k:'Fcl_MTH_'+k)] = v;
+  syncSliders();
+}
+let manualEye = null;
+
+// ---------- プリセット ----------
+const presetsEl = document.getElementById('presets');
+function userPresets(){ try { return JSON.parse(localStorage.getItem('vroidMouthPresets')||'[]'); } catch { return []; } }
+function buildPresets(){
+  presetsEl.innerHTML = '';
+  for (const [name, obj, sub] of [...PRESETS, ...userPresets()]) {
+    const b = document.createElement('button');
+    b.innerHTML = name + (sub?`<small>${sub}</small>`:'');
+    b.onclick = () => { stopSpeak(); setManual(obj); };
+    presetsEl.append(b);
+  }
+}
+buildPresets();
+document.getElementById('reset').onclick = () => { stopSpeak(); setManual({}); };
+function currentObj(){ const o={}; for (const [k,v] of Object.entries(manual)) if (v>0.001) o[k]=+v.toFixed(2); if (manualEye) o.eye=manualEye; return o; }
+document.getElementById('copyJson').onclick = async () => {
+  const t = JSON.stringify(currentObj());
+  try { await navigator.clipboard.writeText(t); statusEl.style.opacity = 1; statusEl.textContent = 'コピーしました：' + t; } catch { statusEl.textContent = t; }
+};
+document.getElementById('savePreset').onclick = () => {
+  const el = document.getElementById('presetName'); const name = el.value.trim() || 'わたしの形'; el.value = '';
+  const list = userPresets(); list.push([name, currentObj(), '保存した形']);
+  try { localStorage.setItem('vroidMouthPresets', JSON.stringify(list)); } catch {} buildPresets(); statusEl.textContent = '「'+name+'」を保存しました';
+};
+
+// ---------- 文章 → 口の動き ----------
+const KANA_V = {};
+const rows = { A:'あかさたなはまやらわがざだばぱぁゃゎアカサタナハマヤラワガザダバパァャヮヴァ', I:'いきしちにひみりぎじぢびぴぃイキシチニヒミリギジヂビピィ', U:'うくすつぬふむゆるぐずづぶぷぅゅっウクスツヌフムユルグズヅブプゥュヴ', E:'えけせてねへめれげぜでべぺぇエケセテネヘメレゲゼデベペェ', O:'おこそとのほもよろをごぞどぼぽぉょオコソトノホモヨロヲゴゾドボポォョ' };
+for (const [v, s] of Object.entries(rows)) for (const ch of s) KANA_V[ch] = v;
+const LIPS = new Set([...'まみむめもばびぶべぼぱぴぷぺぽマミムメモバビブベボパピプペポ']);
+const SMALL = new Set([...'ぁぃぅぇぉゃゅょゎァィゥェォャュョヮ']);
+function toMora(text){
+  const out = []; const chars = [...text];
+  for (let i=0;i<chars.length;i++){
+    const c = chars[i];
+    if (SMALL.has(c) && out.length && out[out.length-1].v) { out[out.length-1].v = KANA_V[c]; continue; }
+    if (c==='ん'||c==='ン') { out.push({ c, v:null, close:true, len:1 }); continue; }
+    if (c==='っ'||c==='ッ') { out.push({ c, v:null, close:true, len:.8, hold:true }); continue; }
+    if (c==='ー'||c==='〜'||c==='~') { if (out.length) out[out.length-1].len += 1; continue; }
+    if ('、,'.includes(c)) { out.push({ c, v:null, pause:true, len:2.2 }); continue; }
+    if ('。.！!？?…'.includes(c)) { out.push({ c, v:null, pause:true, len:3.5, end:true }); continue; }
+    const v = KANA_V[c];
+    if (v) out.push({ c, v, lips: LIPS.has(c), len:1, accent: '！!'.includes(chars[i+1]||'') });
+  }
+  return out;
+}
+
+let speaking = null;
+function stopSpeak(){
+  if (speaking?.audio && player) { try { player.pause(); } catch {} }
+  speaking = null; document.getElementById('now').textContent='';
+}
+function speak(mode){
+  const mora = toMora(document.getElementById('text').value);
+  if (!mora.length) { statusEl.textContent = 'ひらがな・カタカナが見つかりませんでした'; return; }
+  const unit = 0.125 / +document.getElementById('rate').value;
+  let t = 0; const seg = [];
+  mora.forEach((m, i) => { const d = m.len * unit; seg.push({ ...m, t0:t, t1:t+d, i }); t += d; });
+  // 文末の前の音は少し大きく、文の途中は少し控えめに（抑揚のかわり）
+  seg.forEach((s, i) => { const nx = seg[i+1]; s.emph = (nx && nx.end) || s.accent ? 1 : 0; });
+  setManual({});
+  stopSpeak();
+  speaking = { mode, seg, start: performance.now()/1000, total: t + 0.35 };
+  document.getElementById('speakNew').classList.toggle('on', mode==='new');
+  document.getElementById('speakOld').classList.toggle('on', mode==='old');
+}
+document.getElementById('speakNew').onclick = () => speak('new');
+document.getElementById('speakOld').onclick = () => speak('old');
+for (const id of ['rate','amp']) { const el=document.getElementById(id); el.oninput=()=>document.getElementById(id+'V').textContent=(+el.value).toFixed(2); }
+
+// 母音ごとの「新しい口パク」の混ぜ方
+const NEW_SHAPE = {
+  A: { Fcl_MTH_A:.85 },
+  I: { Fcl_MTH_I:.6, Fcl_MTH_Small:.25, Fcl_MTH_Up:.2 },
+  U: { Fcl_MTH_U:.65, Fcl_MTH_Small:.45 },
+  E: { Fcl_MTH_E:.7, Fcl_MTH_Up:.1 },
+  O: { Fcl_MTH_O:.75, Fcl_MTH_Small:.15 },
+};
+const MOOD_MOUTH = { neutral:{}, joy:{ Fcl_MTH_Joy:.35, Fcl_MTH_Up:.2 }, fun:{ Fcl_MTH_Fun:.4 }, sorrow:{ Fcl_MTH_Sorrow:.45, Fcl_MTH_Down:.25 }, angry:{ Fcl_MTH_Angry:.4 }, surprised:{ Fcl_MTH_Surprised:.35 } };
+const MOOD_FACE = { neutral:{}, joy:{ Fcl_EYE_Joy:.35, Fcl_BRW_Joy:.6 }, fun:{ Fcl_EYE_Fun:.35, Fcl_BRW_Fun:.6 }, sorrow:{ Fcl_EYE_Sorrow:.4, Fcl_BRW_Sorrow:.8 }, angry:{ Fcl_EYE_Angry:.35, Fcl_BRW_Angry:.8 }, surprised:{ Fcl_EYE_Surprised:.4, Fcl_BRW_Surprised:.9 } };
+const EYE_PRESET = { joy:{Fcl_EYE_Joy:.45,Fcl_BRW_Joy:.7}, fun:{Fcl_EYE_Fun:.45,Fcl_BRW_Fun:.7}, sorrow:{Fcl_EYE_Sorrow:.45,Fcl_BRW_Sorrow:.9}, angry:{Fcl_EYE_Angry:.45,Fcl_BRW_Angry:.9}, surprised:{Fcl_EYE_Surprised:.5,Fcl_BRW_Surprised:1} };
+
+function targetFor(s, mode, amp){
+  const o = {};
+  if (!s || s.pause) return o;
+  if (mode === 'old') { if (s.v) o['Fcl_MTH_'+s.v] = 1 * amp; return o; }
+  if (s.close) { o.Fcl_MTH_Close = .9; return o; }
+  for (const [k,v] of Object.entries(NEW_SHAPE[s.v])) o[k] = v * amp * (s.devoiced ? 0.35 : 1);
+  // ゆらぎ（毎回同じ開き方にしない）
+  const jitter = 0.85 + 0.3 * Math.abs(Math.sin(s.i * 12.9898) % 1);
+  for (const k of Object.keys(o)) if (VOWELS.has(k)) o[k] *= jitter;
+  if (s.emph) { o.Fcl_MTH_Large = .45 * amp; }
+  return o;
+}
+function mixInto(dst, src, w){ for (const [k,v] of Object.entries(src)) dst[k] = (dst[k]||0) + v*w; }
+
+function speechFrame(now){
+  const out = {};
+  if (!speaking) return out;
+  const { mode, seg, start, total } = speaking;
+  const t = speaking.clock ? speaking.clock() : now - start;
+  if (t > total) { stopSpeak(); return out; }
+  let amp = +document.getElementById('amp').value;
+  if (speaking.analyser && document.getElementById('useVol').checked) amp *= volumeFactor(speaking);
+  const k = seg.findIndex(s => t >= s.t0 && t < s.t1);
+  const cur = seg[k];
+  document.getElementById('now').textContent = cur ? cur.c : '';
+  if (mode === 'old') {
+    // 今まで：その音の母音を開けたり閉じたりするだけ
+    if (cur && cur.v) { const p = (t-cur.t0)/(cur.t1-cur.t0); mixInto(out, targetFor(cur,'old',amp), Math.sin(Math.PI*Math.min(1,p*1.2))); }
+    return out;
+  }
+  // 新しい：前後の音となめらかにつなぐ＋唇を閉じる音（ま・ぱ・ば）は頭で一瞬閉じる
+  if (cur) {
+    const d = cur.t1 - cur.t0, p = (t - cur.t0) / d;
+    const prev = seg[k-1], next = seg[k+1];
+    const blendIn = 0.35, blendOut = 0.3;
+    let wCur = 1, wPrev = 0, wNext = 0;
+    if (p < blendIn && prev) { wPrev = (1 - p/blendIn) * 0.5; }
+    if (p > 1 - blendOut && next) { wNext = ((p - (1-blendOut))/blendOut) * 0.5; }
+    wCur = 1 - wPrev - wNext;
+    let curT = targetFor(cur, 'new', amp);
+    const lf = cur.lipsFrac ?? 0.28;
+    if (cur.lips && p < lf) curT = { Fcl_MTH_Close: 1 - p/lf*0.6 };
+    mixInto(out, curT, wCur);
+    if (prev) mixInto(out, targetFor(prev,'new',amp), wPrev);
+    if (next) mixInto(out, (next.lips ? { Fcl_MTH_Close:.8 } : targetFor(next,'new',amp)), wNext);
+  }
+  return out;
+}
+
+// ---------- まばたき ----------
+let nextBlink = 1.5, blinkT = -1;
+function blinkValue(now, dt){
+  if (!document.getElementById('blink').checked) return 0;
+  nextBlink -= dt;
+  if (nextBlink <= 0 && blinkT < 0) { blinkT = 0; nextBlink = 2 + Math.random()*3.5; }
+  if (blinkT >= 0) { blinkT += dt; const d = 0.16; if (blinkT > d) { blinkT = -1; return 0; } return Math.sin(Math.PI * blinkT / d); }
+  return 0;
+}
+
+// ---------- 毎フレーム ----------
+let lastT = performance.now();
+const smooth = {};
+function tick(){
+  requestAnimationFrame(tick);
+  const nowMs = performance.now(); const dt = Math.min((nowMs - lastT)/1000, 0.05); lastT = nowMs;
+  const now = nowMs/1000;
+  controls.update();
+  if (vrm) {
+    vrm.update(dt);  // ここで表に出ている表情は一度0に戻る → 下で全部上書きする
+    const target = {};
+    for (const [k,v] of Object.entries(manual)) if (v) target[k] = v;
+    const sp = speechFrame(now);
+    mixInto(target, sp, 1);
+    const mood = document.getElementById('mood').value;
+    if (speaking && speaking.mode === 'new') { mixInto(target, MOOD_MOUTH[mood], 1); mixInto(target, MOOD_FACE[mood], 1); }
+    if (!speaking && manualEye) mixInto(target, EYE_PRESET[manualEye], 1);
+    // 目を笑わせているときは閉じ目と足しすぎない
+    const b = blinkValue(now, dt);
+    const eyeBusy = (target.Fcl_EYE_Joy||0) + (target.Fcl_EYE_Fun||0);
+    target.Fcl_EYE_Close = Math.max(target.Fcl_EYE_Close||0, b * (1 - Math.min(1, eyeBusy)));
+    // なめらかに追いかける（口は速く、顔は遅く）
+    const all = new Set([...SHAPES.map(s=>s[0]), ...EXTRA]);
+    for (const k of all) {
+      const goal = Math.min(1, target[k]||0);
+      const rate = k.startsWith('Fcl_MTH') ? (speaking ? 28 : 14) : (k === 'Fcl_EYE_Close' ? 60 : 6);
+      smooth[k] = (smooth[k]||0) + (goal - (smooth[k]||0)) * Math.min(1, dt*rate);
+      const list = binds[k]; if (!list) continue;
+      for (const { mesh, index } of list) mesh.morphTargetInfluences[index] = smooth[k];
+    }
+    // 少しだけ呼吸
+    const chest = vrm.humanoid.getNormalizedBoneNode('chest');
+    if (chest) chest.rotation.x = Math.sin(now*1.6)*0.015;
+    const neck = vrm.humanoid.getNormalizedBoneNode('neck');
+    if (neck) { neck.rotation.y = Math.sin(now*0.5)*0.04; neck.rotation.x = speaking ? Math.sin(now*7)*0.012 : 0; }
+  }
+  renderer.render(scene, camera);
+}
+tick();
+// 同じフォルダに siro.vrm があれば最初から読み込む（なければドロップ待ち）
+(async () => {
+  try {
+    statusEl.textContent = 'シロを読み込み中…';
+    let res = await fetch('/_blob/597c86d82d44e4af2c16c8168eba5c86').catch(() => null);
+    if (!res || !res.ok) res = await fetch('./siro.vrm');
+    if (!res.ok) throw new Error(res.status);
+    const total = +res.headers.get('content-length') || 0;
+    const reader = res.body.getReader(); const parts = []; let got = 0;
+    for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length;
+      statusEl.textContent = 'シロを読み込み中… ' + (total ? Math.round(got/total*100)+'%' : (got/1048576).toFixed(1)+'MB'); }
+    await loadVRM(new Blob(parts), 'siro.vrm');
+  } catch { if (!vrm) statusEl.textContent = 'VRM未読み込み'; }
+})();
+// ---------- AivisSpeech（本物の声）----------
+// serve.py で開くと /aivis/ が Mac の AivisSpeech(127.0.0.1:10101) につながる
+const AIVIS = '/aivis';
+let audioCtx = null;
+const aivisState = document.getElementById('aivisState');
+async function initAivis(){
+  if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { aivisState.textContent = '本物の声は、Macで serve.py から開いたときだけ使えます（MacのAivisSpeechを使うため）。'; return; }
+  try {
+    const r = await fetch(AIVIS + '/speakers');
+    if (!r.ok) throw new Error(r.status);
+    const list = await r.json();
+    const sel = document.getElementById('speaker'); sel.innerHTML = '';
+    for (const sp of list) for (const st of sp.styles) {
+      const o = document.createElement('option'); o.value = st.id; o.textContent = `${sp.name}（${st.name}）`; sel.append(o);
+    }
+    const mao = [...sel.options].find(o => o.textContent.startsWith('まお'));
+    if (mao) sel.value = mao.value;
+    aivisState.textContent = `AivisSpeechにつながりました（声 ${sel.options.length}種）`;
+  } catch (e) {
+    aivisState.textContent = 'AivisSpeechにつながりません。AivisSpeechのアプリを起動してから、このページを開き直してください。';
+  }
+}
+initAivis();
+document.getElementById('vrate').oninput = e => document.getElementById('vrateV').textContent = (+e.target.value).toFixed(2);
+document.getElementById('vvol').oninput = e => { document.getElementById('vvolV').textContent = (+e.target.value).toFixed(2); if (player) player.volume = +e.target.value; };
+
+const LIP_CONS = new Set(['m','b','p','my','by','py']);
+// audio_query の音（モーラ）を、口パク用の区切りに変える
+function segFromQuery(q){
+  const sp = q.speedScale || 1; const seg = []; let t = (q.prePhonemeLength || 0) / sp; let i = 0;
+  const kana = { a:'A', i:'I', u:'U', e:'E', o:'O' };
+  for (const ap of q.accent_phrases) {
+    const pitches = ap.moras.map(m => m.pitch || 0).filter(x => x > 0);
+    const maxP = pitches.length ? Math.max(...pitches) : 0;
+    for (const m of ap.moras) {
+      const cl = (m.consonant_length || 0) / sp, vl = (m.vowel_length || 0) / sp, d = cl + vl;
+      const vv = m.vowel || '';
+      const s = { c: m.text, t0: t, t1: t + d, i: i++ };
+      if (vv === 'N') s.close = true;
+      else if (vv === 'cl') { s.close = true; s.hold = true; }
+      else if (vv === 'pau') s.pause = true;
+      else {
+        s.v = kana[vv.toLowerCase()];
+        if (vv !== vv.toLowerCase()) s.devoiced = true;   // 無声化（です の す など）は小さく
+        s.lips = LIP_CONS.has(m.consonant || '');
+        s.lipsFrac = d ? Math.max(0.15, Math.min(0.6, cl / d)) : 0.28;
+        s.emph = maxP && m.pitch >= maxP - 0.01 && ap.moras.length > 1 ? 1 : 0;
+      }
+      if (s.v || s.close || s.pause) seg.push(s);
+      t += d;
+    }
+    if (ap.pause_mora) { const d = (ap.pause_mora.vowel_length || 0) / sp; seg.push({ c:'、', pause:true, t0:t, t1:t+d, i:i++ }); t += d; }
+  }
+  return { seg, total: t + (q.postPhonemeLength || 0) / sp };
+}
+// 声の大きさ（0.55〜1.25倍）：再生前に音声データから20msごとの大きさを計算しておく
+function envelopeOf(buf){
+  const ch = buf.getChannelData(0), step = Math.max(1, Math.round(buf.sampleRate * 0.02)), env = [];
+  for (let i = 0; i < ch.length; i += step) { let sum = 0; const e = Math.min(ch.length, i + step); for (let j = i; j < e; j++) sum += ch[j]*ch[j]; env.push(Math.sqrt(sum / (e - i))); }
+  const peak = Math.max(0.02, ...env); return env.map(x => x / peak);
+}
+function volumeFactor(sp){
+  const t = sp.clock(); const v = sp.env?.[Math.floor(t / 0.02)] ?? 0;
+  sp.vol = (sp.vol ?? 0.6) * 0.5 + v * 0.5;
+  return 0.55 + sp.vol * 0.7;
+}
+const diag = (msg, bad) => { aivisState.textContent = msg; aivisState.style.color = bad ? '#ff8a8a' : ''; };
+let player = null;   // <audio> で鳴らす（いちばん確実な鳴らし方）
+async function speakAivis(mode){
+  const text = document.getElementById('vtext').value.trim();
+  const speaker = document.getElementById('speaker').value;
+  if (!speaker) { diag('声の一覧が空です。AivisSpeechを起動してから、ページを開き直してください。', true); return; }
+  if (!text) return;
+  stopSpeak(); setManual({});
+  player ||= new Audio();
+  // クリックした瞬間に一度だけ無音を鳴らしておく（ブラウザの自動再生ブロック対策）
+  try { player.src = SILENT; await player.play(); } catch {}
+  diag('① 読み方とタイミングをAivisSpeechに問い合わせ中…');
+  try {
+    const qr = await fetch(`${AIVIS}/audio_query?speaker=${speaker}&text=${encodeURIComponent(text)}`, { method:'POST' });
+    if (!qr.ok) throw new Error(`①で失敗（${qr.status}）：${(await qr.text()).slice(0,120)}`);
+    const q = await qr.json();
+    q.speedScale = +document.getElementById('vrate').value;
+    q.volumeScale = 1.0;
+    diag('② 声を作っています…（はじめての声は数十秒かかることがあります）');
+    const sr = await fetch(`${AIVIS}/synthesis?speaker=${speaker}`, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(q) });
+    if (!sr.ok) throw new Error(`②で失敗（${sr.status}）：${(await sr.text()).slice(0,120)}`);
+    const wav = await sr.arrayBuffer();
+    if (wav.byteLength < 1000) throw new Error(`②で受け取った音声が空でした（${wav.byteLength}バイト）`);
+    let env = null, dur = 0;
+    try { audioCtx ||= new (window.AudioContext || window.webkitAudioContext)(); const buf = await audioCtx.decodeAudioData(wav.slice(0)); env = envelopeOf(buf); dur = buf.duration; } catch {}
+    const { seg, total } = segFromQuery(q);
+    const url = URL.createObjectURL(new Blob([wav], { type:'audio/wav' }));
+    player.src = url; player.volume = +document.getElementById('vvol').value;
+    diag('③ 再生を始めています…');
+    await player.play();
+    const myPlayer = player;
+    speaking = { mode, seg, total: Math.max(total, dur) + 0.2, env, audio: url, clock: () => myPlayer.currentTime };
+    speaking.analyser = !!env;  // 声の大きさを使えるときだけ
+    player.onended = () => { if (speaking?.audio === url) stopSpeak(); URL.revokeObjectURL(url); diag('AivisSpeechにつながっています（もう一度押すとしゃべります）'); };
+    document.getElementById('vspeakNew').classList.toggle('on', mode==='new');
+    document.getElementById('vspeakOld').classList.toggle('on', mode==='old');
+    diag(`再生中（音 ${seg.length}個のタイミングで口を合わせています）。聞こえない場合はMacの音量と出力先を確認してください。`);
+  } catch (e) {
+    console.error(e);
+    const m = String(e.message || e);
+    if (e.name === 'NotAllowedError') diag('ブラウザが音の再生を止めました。もう一度ボタンを押してください。', true);
+    else if (m.includes('502')) diag('AivisSpeechにつながりません。AivisSpeechのアプリを起動して、エンジンの準備ができてから押してください。', true);
+    else diag('声を出せませんでした：' + m, true);
+  }
+}
+// 0.1秒の無音WAV
+const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+document.getElementById('beep').onclick = async () => {
+  try {
+    audioCtx ||= new (window.AudioContext || window.webkitAudioContext)(); await audioCtx.resume();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = 660; g.gain.value = 0.15;
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.35);
+    diag('「ピー」が聞こえたら、パソコンの音は出ています。聞こえなければMacの音量・出力先（イヤホン等）を確認してください。');
+  } catch (e) { diag('テスト音を鳴らせませんでした：' + e.message, true); }
+};
+document.getElementById('vspeakNew').onclick = () => speakAivis('new');
+document.getElementById('vspeakOld').onclick = () => speakAivis('old');
+
+window.__lab = { loadVRM, setManual, speak, get binds(){ return binds; } };
+</script>
+</body>
+</html>
