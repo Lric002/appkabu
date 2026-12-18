@@ -52,6 +52,12 @@
     </div>
     <div id="now"></div>
     <div id="status">VRM未読み込み</div>
+    <button id="arBtn" hidden style="position:absolute;right:14px;top:14px;padding:10px 14px;font-size:15px;background:#1f4a63;border-color:var(--acc)">ARで部屋に出す</button>
+    <div id="arOverlay" hidden style="position:absolute;inset:auto 0 24px 0;display:flex;justify-content:center;gap:10px;">
+      <button id="arTalk" style="padding:14px 18px;font-size:17px">しゃべって</button>
+      <button id="arPlace" style="padding:14px 18px;font-size:17px">目の前に呼ぶ</button>
+      <button id="arExit" style="padding:14px 18px;font-size:17px">ARを終える</button>
+    </div>
   </div>
   <div id="side">
     <h2>プリセット（隠れた口の形を混ぜたもの）</h2>
@@ -150,7 +156,8 @@ const PRESETS = [
 
 // ---------- three.js ----------
 const view = document.getElementById('view');
-const renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true });
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true });
+renderer.xr.enabled = true;
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 view.prepend(renderer.domElement);
@@ -386,11 +393,12 @@ function blinkValue(now, dt){
 let lastT = performance.now();
 const smooth = {};
 function tick(){
-  requestAnimationFrame(tick);
   const nowMs = performance.now(); const dt = Math.min((nowMs - lastT)/1000, 0.05); lastT = nowMs;
   const now = nowMs/1000;
   controls.update();
   if (vrm) {
+    if (arSession && needPlace && placeInFront()) needPlace = false;
+    if (vrm.lookAt) vrm.lookAt.target = renderer.xr.isPresenting ? renderer.xr.getCamera() : camera;
     vrm.update(dt);  // ここで表に出ている表情は一度0に戻る → 下で全部上書きする
     const target = {};
     for (const [k,v] of Object.entries(manual)) if (v) target[k] = v;
@@ -420,7 +428,43 @@ function tick(){
   }
   renderer.render(scene, camera);
 }
-tick();
+renderer.setAnimationLoop(tick);
+
+// ---------- AR（部屋に出す）----------
+// Quest 3 などのブラウザで「ARで部屋に出す」→ 目の前1.2mの床にシロが立つ
+const arBtn = document.getElementById('arBtn'), arOverlay = document.getElementById('arOverlay');
+let arSession = null, needPlace = false;
+const savedView = {};
+if (navigator.xr?.isSessionSupported) navigator.xr.isSessionSupported('immersive-ar').then(ok => { if (ok) arBtn.hidden = false; }).catch(() => {});
+arBtn.onclick = async () => {
+  if (!vrm) { statusEl.style.opacity = 1; statusEl.textContent = '先にVRMを読み込んでください'; return; }
+  try {
+    arSession = await navigator.xr.requestSession('immersive-ar', { requiredFeatures:['local-floor'], optionalFeatures:['dom-overlay'], domOverlay:{ root: arOverlay } });
+  } catch (e) { statusEl.style.opacity = 1; statusEl.textContent = 'ARを始められませんでした：' + e.message; return; }
+  savedView.bg = scene.background; scene.background = null;
+  savedView.pos = vrm.scene.position.clone(); savedView.rot = vrm.scene.rotation.y;
+  renderer.xr.setReferenceSpaceType('local-floor');
+  await renderer.xr.setSession(arSession);
+  arOverlay.hidden = false; needPlace = true;
+  arSession.addEventListener('select', () => speakAivis('new'));   // コントローラーの引き金・手のつまみでしゃべる
+  arSession.addEventListener('end', () => {
+    arSession = null; arOverlay.hidden = true; scene.background = savedView.bg;
+    vrm.scene.position.copy(savedView.pos); vrm.scene.rotation.y = savedView.rot;
+  });
+};
+document.getElementById('arTalk').onclick = () => speakAivis('new');
+document.getElementById('arPlace').onclick = () => { needPlace = true; };
+document.getElementById('arExit').onclick = () => arSession?.end();
+const _p = new THREE.Vector3(), _d = new THREE.Vector3();
+function placeInFront(){
+  const cam = renderer.xr.getCamera();
+  cam.getWorldPosition(_p); cam.getWorldDirection(_d); _d.y = 0;
+  if (_d.lengthSq() < 1e-4) return false;
+  _d.normalize();
+  vrm.scene.position.set(_p.x + _d.x * 1.2, 0, _p.z + _d.z * 1.2);
+  vrm.scene.rotation.y = Math.atan2(_p.x - vrm.scene.position.x, _p.z - vrm.scene.position.z);
+  return true;
+}
 // 同じフォルダに siro.vrm があれば最初から読み込む（なければドロップ待ち）
 (async () => {
   try {
@@ -441,7 +485,7 @@ const AIVIS = '/aivis';
 let audioCtx = null;
 const aivisState = document.getElementById('aivisState');
 async function initAivis(){
-  if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { aivisState.textContent = '本物の声は、Macで serve.py から開いたときだけ使えます（MacのAivisSpeechを使うため）。'; return; }
+  if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { aivisState.textContent = '本物の声は、パソコンで serve.py から開いたときだけ使えます（パソコンのAivisSpeechを使うため）。'; return; }
   try {
     const r = await fetch(AIVIS + '/speakers');
     if (!r.ok) throw new Error(r.status);
@@ -537,7 +581,7 @@ async function speakAivis(mode){
     player.onended = () => { if (speaking?.audio === url) stopSpeak(); URL.revokeObjectURL(url); diag('AivisSpeechにつながっています（もう一度押すとしゃべります）'); };
     document.getElementById('vspeakNew').classList.toggle('on', mode==='new');
     document.getElementById('vspeakOld').classList.toggle('on', mode==='old');
-    diag(`再生中（音 ${seg.length}個のタイミングで口を合わせています）。聞こえない場合はMacの音量と出力先を確認してください。`);
+    diag(`再生中（音 ${seg.length}個のタイミングで口を合わせています）。聞こえない場合はパソコンの音量と出力先を確認してください。`);
   } catch (e) {
     console.error(e);
     const m = String(e.message || e);
@@ -553,7 +597,7 @@ document.getElementById('beep').onclick = async () => {
     audioCtx ||= new (window.AudioContext || window.webkitAudioContext)(); await audioCtx.resume();
     const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = 660; g.gain.value = 0.15;
     o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.35);
-    diag('「ピー」が聞こえたら、パソコンの音は出ています。聞こえなければMacの音量・出力先（イヤホン等）を確認してください。');
+    diag('「ピー」が聞こえたら、パソコンの音は出ています。聞こえなければパソコンの音量・出力先（イヤホン等）を確認してください。');
   } catch (e) { diag('テスト音を鳴らせませんでした：' + e.message, true); }
 };
 document.getElementById('vspeakNew').onclick = () => speakAivis('new');

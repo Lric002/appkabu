@@ -62,13 +62,20 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             extra = sorted(os.path.join(HERE, f) for f in os.listdir(HERE) if f.lower().endswith(".vrm"))
             for p in SIRO_CANDIDATES + extra:
                 if os.path.isfile(p):
-                    with open(p, "rb") as f:
-                        data = f.read()
+                    size = os.path.getsize(p)
                     self.send_response(200)
                     self.send_header("Content-Type", "model/gltf-binary")
-                    self.send_header("Content-Length", str(len(data)))
+                    self.send_header("Content-Length", str(size))
                     self.end_headers()
-                    self.wfile.write(data)
+                    try:
+                        with open(p, "rb") as f:
+                            while True:
+                                chunk = f.read(256 * 1024)
+                                if not chunk:
+                                    break
+                                self.wfile.write(chunk)
+                    except (BrokenPipeError, ConnectionResetError):
+                        pass
                     return
             self.send_error(404)
             return
