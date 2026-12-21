@@ -981,6 +981,7 @@ tl-x.in-drop{animation:tldrop .5s cubic-bezier(.3,1.6,.5,1) both}
     <div class="sh"><h2>特典コードを作る</h2><small>運営だけに表示</small></div>
     <p class="note" style="margin-bottom:6px">お詫びやプレゼントに。コインや株を1人1回ずつ配れるコードを作ります。</p>
     <button class="pri" id="gfAdm">特典コードを作る</button>
+    <button class="pri" id="demoAdm" style="margin-top:8px;background:#fff;color:var(--ink);border:1px solid #d6d9de">見本アプリを整理する</button>
   </section>
   <section class="sec">
     <div class="sh"><h2>ポートフォリオをシェア</h2></div>
@@ -1194,6 +1195,8 @@ const live=()=>S.apps.filter(a=>S.day>=a.ipo&&!a.delisted);
 const listedN=()=>S.apps.filter(a=>!a.delisted&&!a.waiting).length;
 function delist(a,why){a.delisted=S.day;const px=last(a);for(const w of [S.me,...S.bots]){const h=w.pos[a.id];if(!h)continue;w.cash+=h.q*px;if(w===S.me&&!isMine(a.id))S.me.realized=(S.me.realized||0)+h.q*px-h.c;delete w.pos[a.id]}
  news(`【上場廃止】${a.name}（${a.code}）が上場廃止になりました（${why}）。株主には最後の株価 ${fmt(px,1)} でコインを返しました`)}
+// 最初から入っている見本アプリ（SEED・PENDING のうち、遊べるURLがなく、だれのものでもない銘柄）
+function demoApps(){const N=new Set(SEED.concat(PENDING).map(x=>x[0]).filter(n=>!URLS[n]));return S.apps.filter(a=>N.has(a.name)&&!a.delisted&&!realUrl(a)&&!a.owner&&!a.byAdmin&&!isMine(a.id))}
 function delistCheck(){for(const a of live()){if(S.day===a.ipo)continue;a.lowDays=last(a)<DL_LOW?(a.lowDays||0)+1:0;
   if(S.day-a.lastUpd>=DL_NOUPD)delist(a,`${DL_NOUPD}日間アップデートなし`);else if(a.lowDays>=DL_LOWDAYS)delist(a,`株価${DL_LOW}未満が${DL_LOWDAYS}日続いた`)}
  // 枠が空いたら順番待ちを上場させる（ユーザーのアプリが先）
@@ -2084,7 +2087,15 @@ function giftAdmSheet(){const opts=S.apps.filter(a=>!a.delisted&&!a.waiting).map
     <pre style="white-space:pre-wrap;font-size:12px;margin-top:8px;background:#f6f7f9;padding:8px;border-radius:6px">${esc(t)}</pre><button class="pri" id="gaCopy">案内文をコピー</button></div>`;
    $('gaCopy').onclick=async()=>{try{await navigator.clipboard.writeText(t);toast('案内文をコピーしました')}catch(e){toast('コピーできませんでした。長押しで選んでください')}};$('gaGo').disabled=false}
   catch(e){$('gaMsg').textContent=e.message;$('gaGo').disabled=false}}}
-$('gfOpen').onclick=()=>giftSheet();$('gfAdm').onclick=()=>giftAdmSheet();
+$('gfOpen').onclick=()=>giftSheet();$('gfAdm').onclick=()=>giftAdmSheet();$('demoAdm').onclick=()=>demoSheet();
+function demoSheet(){const D=demoApps(),P=S.pending||[];
+ openSheet(shd('見本アプリを整理する')+(D.length||P.length?`<p class="note">遊べるURLがなく、だれのものでもない見本アプリを上場廃止にします。持っている人（AIの参加者・プレイヤー）には、いまの株価×株数をコインで返します。プレイヤーの分は次に開いたときに入ります。<b>元に戻せません。</b></p>
+ <h4>上場廃止にする（${D.length}社）</h4><ul class="logl">${D.map(a=>`<li style="grid-template-columns:1fr auto"><span style="color:var(--ink)">${esc(a.name)}</span><span>${S.day>=a.ipo?`株価 ${fmt(last(a),1)}・株主 ${holders(a)}人`:'まだ上場前'}</span></li>`).join('')||'<li class="note">ありません</li>'}</ul>
+ <h4>これから自動で上場する見本も止める（${P.length}社）</h4><p class="note">${P.map(p=>esc(p[0])).join('・')||'ありません'}</p>
+ <button class="pri" id="demoGo" style="margin-top:12px;background:#d92d20">${D.length}社を上場廃止にする（戻せません）</button><p class="msg" id="demoMsg"></p>`:'<p class="empty">整理する見本アプリはありません</p>'));bindSheet();
+ if(!$('demoGo'))return;$('demoGo').onclick=async()=>{$('demoGo').disabled=true;const ids=D.map(a=>a.id);
+  try{if(API){const r=await apiPost('admin.purgeDemo',{ids,pending:true});toast(`${r.removed.length}社を上場廃止にしました`)}else{for(const a of D){if(S.day>=a.ipo)delist(a,'見本アプリの整理');else a.delisted=S.day}S.pending=[];save();toast(`${D.length}社を上場廃止にしました`)}
+   closeSheet();if(sel!=null&&S.apps[sel]&&S.apps[sel].delisted){const L=live();if(L.length)sel=L[0].id}renderAll()}catch(e){$('demoMsg').textContent=e.message||e;$('demoGo').disabled=false}}}
 /* ---------- 上場の招待状（#inv=） ---------- */
 function invDecode(t){try{const b=atob(t.replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array([...b].map(c=>c.charCodeAt(0)));const o=JSON.parse(new TextDecoder().decode(u));if(!o||typeof o.n!=='string')return null;
  const cut=(v,k)=>String(v||'').slice(0,k);const url=cut(o.u,200);return{n:cut(o.n,20),u:/^https:\/\//.test(url)?url:'',d:cut(o.d,40),m:cut(o.m,80),to:cut(o.to,30)}}catch(e){return null}}
