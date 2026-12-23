@@ -1,0 +1,5 @@
+銃声・装てん・空撃ちの音の元データ
+The Free Firearm Sound Library (Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney)
+CC0 1.0 (public domain) https://opengameart.org/content/the-free-firearm-sound-library
+入手元: https://github.com/buddingmonkey/FreeFirearmsSFXLibrary
+拳銃は Walther PPQ 9mm、散弾銃は Benelli Nova 12ゲージの録音。snd/make.py で重ね・低音・廊下の響きを加工。

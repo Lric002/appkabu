@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><base href="/zandan/">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>残弾</title>
+<meta name="description" content="夜の廃病院から脱出する一人称サバイバルホラー。銃で感染者と戦う。残酷な表現があります。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#dcdad0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font:500 16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif}
+#c,#touch,#splat,#fade{position:fixed;inset:0;width:100%;height:100%}
+#splat,#fade,#hud,.pop{pointer-events:none}
+#splat{opacity:0;z-index:2}#fade{background:#000;opacity:0;z-index:6}
+#hud{position:fixed;inset:0;z-index:4;display:none;text-shadow:0 1px 3px #000,0 0 8px #000}
+#goal{position:absolute;left:max(18px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));font-size:15px;max-width:min(60vw,420px)}
+#goal small{display:block;color:#a9a699;font-size:13px}
+#cross{position:absolute;left:50%;top:50%;width:0;height:0;transition:opacity .15s}
+#cross i{position:absolute;background:#e9e7dc;box-shadow:0 0 3px #000}
+#hit{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;opacity:0}
+#hit path{stroke:#fff;stroke-width:2.5}#hit.k path{stroke:#ff3a28;stroke-width:4}
+#ammo{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));text-align:right;line-height:1}
+#ammo b{font:800 54px "Shippori Mincho B1",serif;font-variant-numeric:tabular-nums}#ammo span{font-size:22px;color:#b9b6a8;margin-left:8px}#ammo div{font-size:14px;color:#b9b6a8;margin-bottom:6px}
+#ammo.low b{color:#ff4b35}
+#body{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:14px;align-items:end}
+#ecg{width:132px;height:46px}#heal{font-size:15px;line-height:1.3}#heal b{font-size:20px}
+#prompt{position:absolute;left:50%;top:61%;transform:translateX(-50%);font-size:17px;font-weight:700;white-space:nowrap;opacity:0;transition:opacity .12s}
+#prompt kbd{font:700 14px/1 inherit;border:1.5px solid #dcdad0;border-radius:4px;padding:3px 8px;margin-right:9px;background:#0009}
+#guide{position:absolute;left:max(18px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);display:grid;gap:5px;font-size:14px;line-height:1.35;background:#0007;border-radius:6px;padding:10px 14px 10px 10px}
+#guide div{display:flex;align-items:center;gap:9px;transition:opacity .2s}#guide kbd{font:700 13px/1 inherit;font-family:inherit;min-width:88px;text-align:center;border:1.5px solid #dcdad0;border-radius:4px;padding:4px 6px;background:#0009}
+#guide .dim{opacity:.38}#guide .hot kbd{background:#e9e6da;color:#17140f;text-shadow:none}#guide .hot{font-weight:700}#guide .off{color:#a9a699;margin-top:3px}#guide.min div:not(.off){display:none}#guide.min{top:auto;bottom:86px;transform:none;padding:6px 10px 6px 6px}body.t #guide{display:none}
+@media(max-height:600px){#guide{gap:2px;font-size:12px;padding:6px 10px 6px 6px}#guide kbd{font-size:11px;padding:2px 5px;min-width:74px}}
+#sub{position:absolute;left:50%;bottom:19%;transform:translateX(-50%);width:min(90vw,640px);text-align:center;font-size:18px;opacity:0;transition:opacity .3s}
+#got{position:absolute;right:max(22px,env(safe-area-inset-right));top:32%;text-align:right;font-size:16px;line-height:1.9}
+#got div{animation:g 3s forwards}@keyframes g{0%{opacity:0;transform:translateX(20px)}8%,75%{opacity:1;transform:none}100%{opacity:0}}
+#boss{position:absolute;left:50%;top:max(20px,env(safe-area-inset-top));transform:translateX(-50%);width:min(56vw,520px);text-align:center;display:none;font:800 17px "Shippori Mincho B1",serif}
+#boss div{height:5px;background:#ffffff26;margin-top:6px}#boss i{display:block;height:100%;background:#b3160f;width:100%}
+#grab{position:absolute;left:50%;top:66%;transform:translateX(-50%);text-align:center;font-size:20px;font-weight:700;display:none}
+#grab div{width:240px;height:9px;background:#0009;border:1px solid #dcdad0;margin:8px auto 0}#grab i{display:block;height:100%;width:0;background:#dcdad0}
+#name{position:absolute;left:0;right:0;top:34%;text-align:center;font:800 clamp(24px,5vw,40px) "Shippori Mincho B1",serif;opacity:0;transition:opacity .7s}
+#dir{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px;opacity:0}
+.scr{position:fixed;inset:0;z-index:10;display:none;overflow:auto;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));touch-action:pan-y}
+.scr.on{display:flex}
+#title{flex-direction:column;background:linear-gradient(0deg,#000d 0,#0006 45%,#0000 75%)}
+#title h1{font:800 clamp(72px,min(19vw,32vh),210px)/.95 "Shippori Mincho B1",serif;margin:auto 0 6px -6px;color:#e9e6da;text-shadow:0 0 40px #000}
+#title p{margin:0 0 18px;max-width:34em}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:700 17px/1 inherit;font-family:inherit;color:#e9e6da;background:#16130fe6;border:1px solid #8a8373;border-radius:3px;padding:16px 26px;min-height:48px;cursor:pointer}
+button:hover,button:focus-visible{background:#7d130c;border-color:#e9e6da;outline:none}button.main{background:#7d130c}
+button:disabled{opacity:.5}
+#load{height:3px;width:min(340px,80vw);background:#fff3;margin-top:16px}#load i{display:block;height:100%;width:0;background:#e9e6da}
+#keys{font-size:14px;color:#b5b1a3;margin-top:14px;max-width:46em}
+.pan{margin:auto;width:min(760px,100%);background:#0e0f0eF2;border:1px solid #4a483f;padding:clamp(18px,4vw,34px)}
+.pan h2{font:800 26px/1.3 "Shippori Mincho B1",serif;margin:0 0 12px}
+#over,#end{background:#0009}#over h2,#end h2{font-size:clamp(34px,8vw,60px)}#over h2{color:#c5281b}
+#paper{background:#0009}#paper .pan{background:#cfc8b2;color:#26221a;border:0;box-shadow:0 8px 60px #000;width:min(560px,100%)}#paper p{white-space:pre-line;font:600 17px/2 "Shippori Mincho B1",serif}#paper button{background:#26221a}
+#menu{background:#000a}#map{width:auto;max-width:100%;max-height:52vh;display:block;margin:0 auto;background:#0a0c0b;margin-bottom:14px}#menu .pan{padding-block:18px}#menu ul{list-style:none;padding:0;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:6px 18px}#files{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}#files button{font-size:14px;padding:12px 14px;min-height:44px}
+#pad{background:#0009}#pad .pan{width:300px}#pad output{display:block;font:700 40px/1.2 "Shippori Mincho B1",serif;letter-spacing:.3em;text-align:center;background:#050706;color:#8fe0a8;padding:10px 0 10px .3em;margin-bottom:12px}#pad .g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#pad .g button{padding:0;height:56px;font-size:22px}
+table{border-collapse:collapse;margin:0 0 20px;font-size:18px}td{padding:4px 26px 4px 0}td+td{font-weight:700;font-variant-numeric:tabular-nums}
+#rank{font:800 90px/1 "Shippori Mincho B1",serif;color:#c5281b;float:right}
+#touch{z-index:3;display:none}
+.tb{position:fixed;z-index:5;border-radius:50%;padding:0;display:none;font-size:14px;background:#0f0f0e8c;border-color:#ffffff59;text-shadow:0 1px 2px #000;touch-action:none}
+body.t .tb.on{display:block}#tip{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .6s}#tip.on{opacity:1}#tip span{position:absolute;bottom:30%;left:21%;transform:translateX(-50%);text-align:center;font-weight:700;line-height:1.5;border:1px dashed #fff9;border-radius:10px;padding:14px 16px;background:#0006;white-space:nowrap}#tip span+span{left:62%;bottom:58%}#bCen{width:50px;height:50px;min-height:0;right:max(14px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 60px)}.gn{font-size:14px;color:#ffb39f;margin-top:8px;max-width:40em}.gn:empty{display:none}#stick{position:fixed;width:116px;height:116px;margin:-58px;border:1px solid #fff4;border-radius:50%;display:none;z-index:4;pointer-events:none}#stick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#fff3}
+body.t #sub{bottom:auto;top:66%;width:min(52vw,560px)}@media(orientation:portrait){body.t #sub{top:62%;width:88vw}body.t #prompt{top:56%}#goal{max-width:44vw}}body.t #ammo{bottom:auto;top:max(14px,env(safe-area-inset-top));right:max(74px,calc(env(safe-area-inset-right) + 74px))}body.t #ammo b{font-size:38px}body.t #body{bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 62px)}body.t #ecg{width:92px;height:32px}
+</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head><body>
+<canvas id="c"></canvas><canvas id="splat"></canvas><div id="touch"></div><div id="tip"><span>左をなぞる<br>移動</span><span>右をなぞる<br>見回す</span></div><div id="stick"><i></i></div>
+<div id="hud">
+ <div id="goal"></div><div id="boss">院長だったもの<div><i></i></div></div>
+ <div id="cross"><i></i><i></i><i></i><i></i></div><svg id="hit" viewBox="0 0 26 26"><path d="M3 3l6 6M23 3l-6 6M3 23l6-6M23 23l-6-6" fill="none"/></svg>
+ <svg id="dir" viewBox="0 0 300 300"><path d="M95 28A134 134 0 0 1 205 28" stroke="#d3190f" stroke-width="13" fill="none"/></svg>
+ <div id="guide"></div><div id="name"></div><div id="got"></div><div id="prompt"></div><div id="sub"></div>
+ <div id="grab"><span></span><div><i></i></div></div>
+ <div id="body"><canvas id="ecg" width="264" height="92"></canvas><div id="heal"></div></div>
+ <div id="ammo"><div></div><b></b><span></span></div>
+</div>
+<button class="tb" id="bFire">撃つ</button><button class="tb" id="bAim">構える</button><button class="tb" id="bRel">装てん</button><button class="tb" id="bUse">調べる</button><button class="tb" id="bHeal">治療</button><button class="tb" id="bWep">持替</button><button class="tb" id="bKnife">ナイフ</button><button class="tb" id="bCen">正面</button><button class="tb" id="bMenu">地図</button>
+<div id="fade"></div>
+<div class="scr on" id="title"><h1>残弾</h1><p>夜の病院で目をさますと、まわりは感染者だらけだった。弾は少ない。地下から地上へ出るには、いちばん奥のエレベーターを動かすしかない。</p>
+ <div class="row"><button class="main" id="go" disabled>読みこみ中</button><button id="goHard" disabled>むずかしい</button><button id="cont" hidden>つづきから</button><button id="snd">音 ON</button><button id="gyro" hidden>ジャイロ OFF</button></div><div class="gn" id="gyroN"></div><div id="load"><i></i></div><div id="keys"></div></div>
+<div class="scr" id="over"><div class="pan"><h2>死亡</h2><p></p><div class="row"><button class="main" id="retry">直前からやり直す</button><button id="toT">タイトルへ</button></div></div></div>
+<div class="scr" id="end"><div class="pan"><div id="rank"></div><h2>脱出</h2><p>エレベーターの扉が開くと、朝の光がさしこんでいた。</p><table></table><button class="main" id="again">タイトルへ</button></div></div>
+<div class="scr" id="paper"><div class="pan"><h2></h2><p></p><button>閉じる</button></div></div>
+<div class="scr" id="menu"><div class="pan"><h2>地図と持ち物</h2><canvas id="map" width="1500" height="980"></canvas><p style="margin:0 0 10px;font-size:14px;color:#a9a699">赤い扉は錠がかかっている。茶色の部屋にはまだ物が残っている。</p><ul></ul><div id="files"></div><div class="row"><button class="main" id="res">ゲームに戻る</button><button id="snd2">音 ON</button><button id="gyro2" hidden>ジャイロ OFF</button><button id="gyroS" hidden>感度 標準</button></div><div class="gn" id="gyroN2"></div></div></div>
+<div class="scr" id="pad"><div class="pan"><output></output><div class="g"></div></div></div>
+<script type="module" src="js/main.js"></script>
+</body></html>
