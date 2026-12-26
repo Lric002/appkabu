@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2026年のあなた、終値いくら？</title>
+<meta name="description" content="12回押すと、2026年の自分が株価チャートになるゲーム。10倍株で年を越せるのは0.3%。">
+<meta property="og:type" content="website"><meta property="og:site_name" content="アプリ株式市場">
+<meta property="og:title" content="2026年のあなた、終値いくら？">
+<meta property="og:description" content="12回押すと、1年が株価チャートになる。10倍株で年を越せるのは0.3%。">
+<meta property="og:image" content="https://appkabu.vercel.app/2026/og.png"><meta property="og:url" content="https://appkabu.vercel.app/2026/">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://appkabu.vercel.app/2026/og.png">
+<meta name="theme-color" content="#d3190f">
+<link rel="icon" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png">
+<link rel="preload" href="/2026/dela.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* 見出しの書体は Dela Gothic One（SIL OFL 1.1）。scripts/2026-font.sh で使う字だけにしている */
+@font-face{font-family:Dela;src:url(/2026/dela.woff2) format("woff2");font-display:swap}
+:root{--red:#d3190f;--deep:#8f0d08;--paper:#fbdcc6;--paper2:#f5c9ac;--ink:#1d1210;--blue:#1b4b9b;--gold:#ffc31f;--white:#fff6ea;
+--d:Dela,"Hiragino Sans","Noto Sans JP",sans-serif;--b:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--red);height:100%;-webkit-text-size-adjust:100%}
+body{font-family:var(--b);color:var(--ink);min-height:100%;overflow-x:hidden;touch-action:manipulation}
+button,input,a{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+.sc{position:relative;max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 18px max(16px,env(safe-area-inset-bottom))}
+.num{font-family:var(--d);font-variant-numeric:tabular-nums;line-height:1}
+
+/* 表紙 */
+#top{color:var(--white);overflow:hidden}
+#top .art{position:absolute;inset:auto 0 0 0;width:100%;height:62%;z-index:0}
+#top>*:not(.art){position:relative;z-index:1}
+#top h1{font-family:var(--d);font-weight:400;line-height:1.08;margin-top:2vh}
+#top h1 span{display:block;font-size:min(9.4vw,45px)}
+#top h1 b{display:block;font-weight:400;font-size:min(42vw,min(29vh,202px));letter-spacing:-.05em;line-height:1;margin:.02em 0 .04em -.03em;color:var(--gold)}
+#top .how{font-size:min(4vw,17px);font-weight:700;line-height:1.7;margin-top:14px}
+#top form{margin-top:auto;display:grid;gap:10px}
+#top label{font-size:14px;font-weight:700}
+#top input{width:100%;height:54px;border:3px solid var(--ink);border-radius:4px;background:var(--white);color:var(--ink);padding:0 14px;font-size:18px;font-weight:700}
+#top input::placeholder{color:#8a6a5c;opacity:1}
+.big{display:flex;align-items:center;justify-content:center;width:100%;min-height:62px;font-family:var(--d);font-size:23px;border-radius:4px;background:var(--gold);color:var(--ink);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);text-decoration:none;text-align:center;padding:4px 12px}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+#top small{font-size:12px;line-height:1.6;font-weight:600}
+.snd{position:relative;z-index:1;min-width:44px;min-height:44px;font-size:13px;font-weight:700;margin-left:auto;padding:0 4px;text-align:right}
+
+/* 場中 */
+body.play,html:has(body.play){background:var(--paper)}
+#game{height:100vh;height:100dvh;min-height:480px;user-select:none;-webkit-user-select:none;cursor:pointer}
+#game .bar{display:flex;align-items:center;border-bottom:3px solid var(--ink);min-height:44px;font-weight:800;font-size:16px}
+#game .bar b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pr{display:flex;align-items:baseline;gap:8px;margin-top:12px}
+#price{font-size:min(17vw,76px);letter-spacing:-.03em}
+.pr i{font-style:normal;font-family:var(--d);font-size:22px}
+#diff{font-family:var(--d);font-size:19px;min-height:26px;margin-top:4px}
+.up{color:var(--red)}.dn{color:var(--blue)}
+#cv{flex:1;min-height:0;width:100%;display:block;margin:4px 0 10px}
+#news{background:var(--ink);color:var(--white);min-height:126px;padding:12px 14px 14px;display:flex;flex-direction:column;justify-content:center;border-radius:4px;margin-bottom:14px}
+#news em{font-style:normal;font-family:var(--d);font-size:15px;color:var(--gold)}
+#news p{font-family:var(--d);font-size:min(6vw,27px);line-height:1.35;margin-top:4px;word-break:auto-phrase;text-wrap:balance}
+#news.in p{animation:slam .22s cubic-bezier(.2,1.5,.5,1)}
+#next.wait{opacity:.45}
+@keyframes slam{from{transform:scale(1.5);opacity:0}}
+
+/* カットイン */
+#cut{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:hidden;pointer-events:none;text-align:center}
+#cut .ray{position:absolute;left:50%;top:50%;width:260vmax;height:260vmax;margin:-130vmax;animation:spin 14s linear infinite}
+#cut p{position:relative;font-family:var(--d);line-height:1;letter-spacing:-.03em;transform:rotate(-7deg);animation:zoom .28s cubic-bezier(.2,1.4,.4,1)}
+#cut small{display:block;white-space:nowrap;font-size:.21em;letter-spacing:0;margin-top:.35em}
+#cut.what{background:var(--ink)}#cut.what p{color:var(--white);font-size:150px;transform:none}
+#cut.stop{background:var(--red)}#cut.stop .ray{background:repeating-conic-gradient(var(--red) 0 7.5deg,#f04a12 0 15deg)}
+#cut.stop p{white-space:nowrap;font-size:min(21vw,104px);color:var(--gold);-webkit-text-stroke:.09em var(--ink);paint-order:stroke fill}
+#cut.stop b{font-weight:400;font-size:2.3em}
+#cut.rush .ray{background:repeating-conic-gradient(#ffc31f 0 6deg,#fff2a8 0 12deg,#ff8a00 0 18deg,#e0007a 0 24deg)}
+#cut.rush p{font-size:min(38vw,190px);color:var(--white);-webkit-text-stroke:.09em var(--deep);paint-order:stroke fill}
+#cut.crash{background:#0a0d18}#cut.crash .ray{display:none}
+#cut.crash p{font-size:min(42vw,205px);color:#dfe9ff;-webkit-text-stroke:.05em var(--blue);paint-order:stroke fill;transform:none;animation:drop .32s cubic-bezier(.5,0,.9,.5)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes zoom{from{transform:rotate(-7deg) scale(3);opacity:0}}
+@keyframes drop{from{transform:translateY(-80vh)}}
+.shake{animation:shake .38s linear}
+@keyframes shake{20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(4px,3px)}}
+
+/* 大納会 */
+#bell{position:fixed;inset:0;z-index:25;background:var(--red);display:grid;place-content:center;justify-items:center;overflow:hidden;color:var(--white)}
+#bell h2{font-family:var(--d);font-weight:400;font-size:min(17vw,84px);line-height:1}
+#bell svg{width:min(62vw,280px);margin-top:18px;transform-origin:50% 6%}
+#bell p{font-family:var(--d);font-size:min(13vw,62px);color:var(--gold);height:1.2em;margin-top:10px}
+
+/* 結果 */
+#res{gap:0}
+#res .poster{background:var(--paper);margin:-14px -18px 0;padding:max(16px,env(safe-area-inset-top)) 18px 14px;border-bottom:6px solid var(--ink)}
+#res h2{font-size:16px;font-weight:800;display:flex;align-items:center;min-height:44px;gap:8px}
+#res h2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fin{font-size:min(23vw,112px);letter-spacing:-.05em;white-space:nowrap}
+#fin i{font-style:normal;font-size:.36em;letter-spacing:0;margin-left:.1em}
+#fin.long{font-size:min(19vw,94px)}
+#ttl{font-family:var(--d);font-size:min(6.6vw,30px);line-height:1.25;margin-top:10px}
+#odds{font-size:14px;font-weight:700;margin-top:4px}
+#rcv{width:100%;height:190px;display:block;margin-top:6px}
+#res .act{display:grid;gap:14px;padding:16px 0 20px}
+.sub{min-height:48px;border:3px solid var(--white);border-radius:4px;color:var(--white);font-weight:800;font-size:16px;width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#worst{color:var(--white);font-size:15px;font-weight:700;line-height:1.6;padding-bottom:22px}
+#worst b{display:block;font-family:var(--d);font-weight:400;font-size:20px;line-height:1.4;word-break:auto-phrase}
+.mk{display:block;background:var(--ink);color:var(--white);text-decoration:none;margin:0 -18px;padding:20px 18px 22px}
+.mk b{display:block;font-family:var(--d);font-weight:400;font-size:min(5.6vw,25px);line-height:1.35;color:var(--gold)}
+.mk span{display:block;font-size:15px;line-height:1.7;font-weight:600;margin:6px 0 14px}
+.mk u{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;background:var(--white);color:var(--ink);text-decoration:none;font-weight:800;border-radius:4px}
+#res footer{color:var(--white);font-size:12px;line-height:1.7;padding:16px 0 4px}
+body.res10 .poster{background:var(--gold)!important}
+body.res1{background:#0a0d18}body.res1 .poster{background:#c9d3e6!important}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none}
+#pic{position:fixed;inset:0;z-index:40;background:rgba(20,8,6,.94);color:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;font-weight:700}
+#pic img{max-width:100%;max-height:70vh;-webkit-touch-callout:default}
+#pic button{min-height:48px;padding:0 28px;border:3px solid var(--white);border-radius:4px}
+@media (max-height:620px){#news{min-height:104px}#price{font-size:56px}#rcv{height:150px}#top .how{margin-top:8px}}
+@media (prefers-reduced-motion:reduce){#cut .ray,.shake,#cut p,#news.in p{animation:none!important}}
+</style></head><body>
+
+<main id="top" class="sc">
+  <canvas class="art" id="art" aria-hidden="true"></canvas>
+  <button class="snd" data-snd></button>
+  <h1><span>2026年のあなた、</span><b>終値</b><span>いくら？</span></h1>
+  <p class="how">12回押すと、1年が株価チャートになります。<br>10倍株で年を越せるのは0.3%。</p>
+  <form id="f"><label for="nm">銘柄名（空でもいい）</label>
+    <input id="nm" maxlength="8" autocomplete="off" enterkeyhint="go" placeholder="わたし">
+    <button class="big">1月から始める</button>
+    <small>株価も出来事も架空です。名前はどこにも送りません。</small></form>
+</main>
+
+<main id="game" class="sc" hidden>
+  <div class="bar"><b id="who"></b><button class="snd" data-snd></button></div>
+  <div class="pr"><span id="price" class="num"></span><i>円</i></div>
+  <div id="diff"></div>
+  <canvas id="cv" role="img" aria-label="2026年の月足チャート"></canvas>
+  <div id="news" aria-live="polite"><em></em><p></p></div>
+  <button id="next" class="big"></button>
+</main>
+
+<main id="res" class="sc" hidden>
+  <div class="poster"><h2><span id="rwho"></span><button class="snd" data-snd></button></h2>
+    <div id="fin" class="num"></div><div id="ttl"></div><div id="odds"></div>
+    <canvas id="rcv" role="img" aria-label="1年分のチャート"></canvas></div>
+  <div class="act"><button class="big" id="sh1"></button>
+    <div class="two"><button class="sub" id="sh2"></button><button class="sub" id="again">もう1年やる</button></div></div>
+  <div id="worst"></div>
+  <a class="mk" id="mk" href="/?s=1406"><b>次は、個人開発のゲームの株を買う</b>
+    <span>「読み合いじゃんけん」の株を1株あげます。本物のアプリに架空の株価がついていて、無料のコインで売り買いできます。</span><u>1株もらって市場へ</u></a>
+  <footer>株価も出来事も架空です。コインは買えず、お金にも換えられません。遊ばれた回数だけを数えています。</footer>
+</main>
+
+<div id="cut" hidden><div class="ray"></div><p></p></div>
+<div id="bell" hidden><h2>大納会</h2>
+  <svg viewBox="0 0 200 210" aria-hidden="true"><path d="M86 14a14 14 0 0 1 28 0v14H86z" fill="none" stroke="#1d1210" stroke-width="9"/><circle cx="100" cy="184" r="17" fill="#8a4b00" stroke="#1d1210" stroke-width="6"/><path d="M100 26c40 0 54 30 56 66 2 38 10 56 30 74v14H14v-14c20-18 28-36 30-74 2-36 16-66 56-66z" fill="#ffc31f" stroke="#1d1210" stroke-width="6" stroke-linejoin="round"/><path d="M66 60c-8 16-7 40-12 66-2 11-6 20-11 28" fill="none" stroke="#fff2b0" stroke-width="11" stroke-linecap="round"/><path d="M20 160h160M47 116h106" stroke="#1d1210" stroke-width="5"/></svg><p></p></div>
+<div id="pic" hidden><img alt="結果の画像"><p>画像を長押しすると保存できます</p><button>とじる</button></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+'use strict';
+const $=i=>document.getElementById(i),URL_='https://appkabu.vercel.app/2026/',START=1000;
+const R=Math.random,rnd=(a,b)=>a+R()*(b-a),pick=a=>a[Math.floor(R()*a.length)],yen=n=>n.toLocaleString('en-US');
+const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---- 出来事 ----  小=小さい上げ下げ、大=大きい上げ下げ、極=ストップ高と暴落 */
+const EV={
+u:{0:['財布の小銭が、ちょうど足りた','洗濯物を、降る直前に取りこめた','自炊が4日続いた','充電100%で家を出た','帰り道の信号が、全部青だった','「おまかせで」と言った髪型が当たった','寝る前にスマホを見ない日が、1日だけあった'],
+1:'書き初めに「無理しない」と書いた',2:'豆まきの豆を、全部食べた',3:'花粉に勝った日が、2日あった',4:'新しい席が、窓ぎわだった',5:'連休、1日も早起きしなかった',6:'梅雨なのに、傘を1本もなくさなかった',7:'冷房の温度で、家族に勝った',8:'花火が、家の窓から見えた',9:'残暑を、そうめんだけで乗り切った',10:'さんまが、思ったより安かった',11:'こたつを、だれよりも先に出した',12:'大掃除を、窓だけでやめる勇気が出た'},
+v:{0:['適当に出した案が、そのまま通った','3年前の自分のメモに、助けられた','言いにくいことを言ったら、感謝された','捨てようとした物に、値段がついた','雨やどりで入った店が、人生でいちばんうまかった','ずっと返事がなかった人から、返事が来た','遅刻した日に、全員が遅刻していた'],
+1:'お年玉を、まだもらえた',2:'義理チョコの中に、1個だけ本気のがあった',3:'引っ越し先の壁が、厚かった',4:'自己紹介が、なぜかウケた',5:'連休明けだと思ったら、もう1日休みだった',6:'出かける日だけ、全部晴れた',7:'短冊に書いたことが、7日でかなった',8:'実家に帰ったら、好物だけが5日続いた',9:'5連休を、5日とも覚えている',10:'金木犀の匂いで、急に元気になった',11:'割り勘のはずが、おごりだった',12:'大掃除で、1万円札が出てきた'},
+s:{0:['寝て起きたら、通知が9,999件だった','なんとなく作った物が、知らない国で流行った','3日でやめたことが、今になって評価された','庭で拾った石が、隕石だった','道を教えた相手が、社長だった'],
+1:'おみくじが大吉。3回引いて、3回とも',2:'大雪で休みになり、面倒な予定も全部消えた',3:'知らない後輩に、第二ボタンを頼まれた',4:'始めたばかりの趣味で、いきなり賞をとった',5:'母の日の花1本で、3年分ほめられた',6:'ボーナスの桁を2回見直した。合っていた',7:'祭りのくじに、1等が本当に入っていた',8:'寝ぐせで撮った1枚が、100万回見られた',9:'応募したのも忘れていた懸賞が、当たった',10:'押し入れのカードに、車が買える値段がついた',11:'会ったこともない親戚から、山をもらった',12:'商店街の福引で、特賞の鐘が鳴った'},
+d:{0:['買った次の日に、セールが始まった','送ったあとで、誤字に気づいた','「行けたら行く」が、本当に行けなかった','使っていない月額サービスを、2年払っていた','目覚ましを、全部自分で止めていた','「聞こえてますか」と5回言った','財布がふくらんでいた。全部レシートだった'],
+1:'新年の目標を、3日で忘れた',2:'大雪の駅で、3時間立っていた',3:'花粉に、目と鼻を同時にやられた',4:'自己紹介で、名前だけ言って座った',5:'五月病が、4月から来ていた',6:'梅雨のあいだに、傘を3本なくした',7:'海に行って、足だけぬらして帰った',8:'ひと晩で、蚊に14か所刺された',9:'夏にやるはずだったことが、全部残っていた',10:'衣替えをした次の日、また暑くなった',11:'こたつから出られず、予定を2つ消した',12:'大掃除が、昔のアルバムで止まった'},
+e:{0:['8時間やった作業を、保存していなかった','既読のまま、11日たった','自分だけ入っていないグループがあった','愚痴を、本人に送った','自信のあった企画が、30秒で終わった','好きな店が、先週閉まっていた','体重計が、見たことのない数字を出した'],
+1:'福袋の中身が、全部おなじ靴下だった',2:'チョコは0個。母からも0個',3:'送別会で、送る側の自分だけ泣いた',4:'花見の場所取りを、朝6時から1人でやった',5:'連休の渋滞で、車の中に9時間いた',6:'祝日が1日もないと、6月に入って気づいた',7:'いちばん暑い日に、冷房が壊れた',8:'日焼け止めを、片腕だけ塗り忘れた',9:'台風の日に、いい傘をさして出た',10:'仮装して行ったら、自分だけだった',11:'「今年もあと2か月」と聞いて、固まった',12:'忘年会の幹事が、3つ重なった'},
+c:{0:['「ちょっといいですか」から、2時間だった','好きな人の結婚式で、受付を頼まれた','写真が全部消えた。控えも消えた','昔書いたポエムが、全員に届いた','財布とスマホと鍵を、同じ日になくした'],
+1:'帰省の新幹線を、1日まちがえて取っていた',2:'熱を出して、1週間ずっと天井を見ていた',3:'引っ越しの日を、業者だけが知らなかった',4:'エイプリルフールのうそが、本当に広まった',5:'連休の旅行を、1か月まちがえて予約していた',6:'去年の夏服が、1枚も入らなかった',7:'スマホを、海に落とした',8:'貯めていた夏休みの予定が、全部仕事になった',9:'5連休、5日とも歯が痛かった',10:'文化祭で歌った動画が、今になって回ってきた',11:'コートのポケットから、去年の請求書が出てきた',12:'クリスマス、全員から「今日は無理」と来た'}};
+const LAST1='大納会の5分前、なぜか全員が売った';
+const MUL={u:[1.03,1.16],v:[1.2,1.5],s:[1.6,2.2],d:[.86,.97],e:[.62,.8],c:[.36,.55]},WT={u:27,v:17,s:5,d:27,e:15,c:5};
+
+/* ---- 終値の確率（合計100）。先に値段帯を引き、そこに着く1年を作る ---- */
+const CLS=[{lo:10000,hi:99999,p:.3},{lo:5000,hi:9999,p:2},{lo:3000,hi:4999,p:5},{lo:2000,hi:2999,p:12},{lo:1300,hi:1999,p:22},{lo:900,hi:1299,p:20},{lo:600,hi:899,p:18},{lo:300,hi:599,p:13},{lo:100,hi:299,p:6},{lo:10,hi:99,p:1.4},{lo:1,hi:1,p:.3}];
+function drawClass(){let x=R()*100;for(let i=0;i<CLS.length;i++){if((x-=CLS[i].p)<0)return i}return 5}
+function kind(t){const w=Object.entries(WT).map(([k,n])=>[k,n*Math.exp('uvs'.includes(k)?t:-t)]);let x=R()*w.reduce((a,b)=>a+b[1],0);for(const[k,n]of w)if((x-=n)<0)return k;return'u'}
+function path(t){let p=START,rush=0,out=[];
+  for(let m=1;m<=12;m++){let k,r=0;
+    if(rush){k=R()<.35?'s':'v';r=++rush;if(R()>.62)rush=0}
+    else if(m<12&&R()<.035*Math.exp(t)){k='s';r=rush=1}
+    else k=kind(t);
+    const o=p,c=Math.max(6,Math.round(o*rnd(...MUL[k])));out.push({m,k,r,o,c});p=c}
+  return out}
+function makeYear(ci=drawClass()){const C=CLS[ci],one=C.hi===1,goal=one?0:Math.log(Math.sqrt(C.lo*C.hi)/START);let y;
+  for(let i=0;;i++){y=path(one?0:goal*.45+rnd(-.3,.3));if(one||y[11].c>=C.lo&&y[11].c<=C.hi)break}
+  if(one)Object.assign(y[11],{k:'c',r:0,c:1});
+  const used=new Set();
+  for(const b of y){const top=Math.max(b.o,b.c),bot=Math.min(b.o,b.c);b.h=Math.round(top*(1+R()*.09));b.l=Math.max(1,Math.round(bot*(1-R()*.09)));
+    const pool=EV[b.k][0].filter(x=>!used.has(x));b.t=one&&b.m===12?LAST1:R()<.6||!pool.length?EV[b.k][b.m]:pick(pool);used.add(b.t);b.x=b.c/b.o-1}
+  return{ci,y,fin:y[11].c,ttl:title(ci,y)}}
+function title(ci,y){const f=y[11].c,hi=y.reduce((a,b)=>b.c>a.c?b:a),lo=y.reduce((a,b)=>b.c<a.c?b:a),dec=y[11].x;
+  if(ci===0)return'10倍株';if(ci===10)return'1円株';
+  if(ci===9)return'駄菓子と同じ値段';
+  if(ci===1)return pick(['2026年の顔','来年の教科書にのる人']);
+  if(f<1300&&hi.c>=2400)return hi.m+'月に売っておけば';
+  if(f>=1300&&lo.c<600)return'地獄から生還';
+  if(f<1300&&dec<-.35)return'あと1か月で逃げ切れた';
+  if(ci>=3&&dec>.55)return'12月だけ別人';
+  if(ci===2)return pick(['早く言ってよ銘柄','気づいたら遠い人']);
+  if(ci===3)return pick(['だまって2倍','同窓会で話しかけられる人']);
+  if(ci===4)return pick(['親が安心する値動き','地味に勝ち越し','言うほど悪くない年']);
+  if(ci===5)return Math.max(...y.map(b=>b.c))/Math.min(...y.map(b=>b.c))<1.7?'寝て起きたら年末':pick(['行って帰ってきただけ','差し引きゼロの達人']);
+  if(ci===6)return pick(['来年に期待','じわじわ下げる名人']);
+  if(ci===7)return pick(['厄年だったことにしたい','よくがんばったで賞']);
+  return pick(['底だと思ったら床が抜けた','これ以上は下がらない人'])}
+const oddsText=ci=>{const C=CLS[ci],a=C.hi===1?'1円':C.lo===10000?'10,000円以上':`${yen(C.lo)}〜${yen(C.hi)}円`;return`${a}で終わる確率 ${C.p}%`};
+
+/* ---- チャート ---- */
+const COL={up:'#d3190f',dn:'#1b4b9b',ink:'#1d1210',grid:'rgba(29,18,16,.16)'};
+function chart(x,X,Y,W,H,bars,o={}){const fs=o.fs||12,lab=fs*1.9,n=12,sw=W/n;let hi=START*1.15,lo=START*.85;
+  for(const b of bars){hi=Math.max(hi,b.h);lo=Math.min(lo,b.l)}if(o.range){const a=o.range;a.hi=a.hi?a.hi+(hi-a.hi)*.25:hi;a.lo=a.lo!=null?a.lo+(lo-a.lo)*.25:lo;hi=a.hi;lo=a.lo}
+  const pad=(hi-lo)*.06,y=v=>Y+fs+(H-lab-fs)*(1-(v-lo+pad)/(hi-lo+pad*2));
+  x.save();x.font=`700 ${fs}px "Hiragino Sans","Noto Sans JP",sans-serif`;x.textAlign='center';x.textBaseline='alphabetic';
+  x.strokeStyle=COL.grid;x.lineWidth=o.lw||1;for(let i=0;i<=n;i+=3){x.beginPath();x.moveTo(X+sw*i,Y);x.lineTo(X+sw*i,Y+H-lab);x.stroke()}
+  x.strokeStyle=COL.ink;x.setLineDash([fs*.5,fs*.4]);x.beginPath();x.moveTo(X,y(START));x.lineTo(X+W,y(START));x.stroke();x.setLineDash([]);
+  x.fillStyle=COL.ink;for(let i=0;i<n;i++){x.globalAlpha=i<bars.length?1:.45;x.fillText(i+1+(o.gatsu?'月':''),X+sw*(i+.5),Y+H-fs*.35)}x.globalAlpha=1;
+  bars.forEach((b,i)=>{const cx=X+sw*(i+.5),c=b.c>=b.o?COL.up:COL.dn,w=sw*.68,t=y(Math.max(b.o,b.c)),h=Math.max(fs*.22,Math.abs(y(b.o)-y(b.c)));
+    x.fillStyle=c;x.fillRect(cx-sw*.055,y(b.h),sw*.11,Math.max(1,y(b.l)-y(b.h)));x.fillRect(cx-w/2,t,w,h)});
+  x.restore();return y}
+function fit(cv){const d=Math.min(devicePixelRatio||1,3),w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return[x,w,h]}
+function cover(){const[x,w,h]=fit($('art'));const v=[2,4,3,5,4,7,6,8,7,11,10,17];x.fillStyle='#b5120a';const sw=w/12;v.forEach((c,i)=>{const o=i?v[i-1]:1.4,s=h*.95/17,a=Math.min(o,c)*s,b=Math.max(o,c)*s;x.fillRect(sw*i+sw*.16,h-b,sw*.68,b-a);x.fillRect(sw*(i+.5)-sw*.06,h-b-s*.8,sw*.12,b-a+s*1.7)})}
+
+/* ---- 音（その場で作る） ---- */
+let snd=true,ac=null,out=null;try{snd=localStorage.getItem('owarine-snd')!=='0'}catch(e){}
+function audio(){if(!snd)return null;try{if(!ac){ac=new(window.AudioContext||webkitAudioContext)();out=ac.createDynamicsCompressor();const g=ac.createGain();g.gain.value=.5;out.connect(g);g.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}}
+function tone(f,t0,d,g=.2,type='square',f2){const a=audio();if(!a)return;const t=a.currentTime+t0,o=a.createOscillator(),v=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.006);v.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(v);v.connect(out);o.start(t);o.stop(t+d+.02)}
+function noise(t0,d,g,f){const a=audio();if(!a)return;const t=a.currentTime+t0,b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length)**2;const s=a.createBufferSource(),q=a.createBiquadFilter(),v=a.createGain();s.buffer=b;q.type='lowpass';q.frequency.value=f;v.gain.value=g;s.connect(q);q.connect(v);v.connect(out);s.start(t)}
+const SE={hit(){noise(0,.12,.6,1400);tone(120,0,.14,.4,'sine',50)},tick(up,i){tone((up?520:420)*(up?1+i*.05:1-i*.03),0,.05,.07)},
+ up(){[523,659,784].forEach((f,i)=>tone(f,i*.06,.16,.13))},dn(){[392,330,262].forEach((f,i)=>tone(f,i*.08,.2,.12,'triangle'))},
+ what(){tone(70,0,.5,.5,'sine',55);tone(70,.25,.4,.5,'sine',50)},
+ stop(){noise(0,.5,.5,6000);[523,659,784,1047,784,1047,1319].forEach((f,i)=>{tone(f,i*.07,.2,.14);tone(f/2,i*.07,.2,.12,'sawtooth')})},
+ rush(){noise(0,.7,.5,8000);for(let i=0;i<14;i++)tone([784,988,1175,1568][i%4]*(i>7?1.12:1),i*.06,.14,.15);tone(98,0,.9,.35,'sawtooth',196)},
+ crash(){noise(0,1.1,1,700);tone(400,0,.9,.25,'sawtooth',40);tone(60,.3,.8,.6,'sine',30)},
+ bell(){[523,1046*1.19,523*3,523*4.17,523*5.4].forEach((f,i)=>tone(f,0,2.4/(1+i*.5),.24/(1+i*.6),'sine'));noise(0,.04,.3,9000)},
+ fin(){[523,523,523,698,880,1047].forEach((f,i)=>tone(f,[0,.1,.2,.3,.45,.6][i],i>4?.7:.16,.15))}};
+function sndLabel(){document.querySelectorAll('[data-snd]').forEach(b=>{b.textContent=snd?'音 あり':'音 なし';b.setAttribute('aria-pressed',snd)})}
+document.querySelectorAll('[data-snd]').forEach(b=>b.onclick=e=>{e.stopPropagation();snd=!snd;if(!snd&&ac)ac.suspend();else audio();sndLabel();try{localStorage.setItem('owarine-snd',snd?'1':'0')}catch(e){}});sndLabel();
+
+/* ---- 紙吹雪 ---- */
+let bits=[],fxOn=false;
+function burst(n,cols){if(CALM)return;for(let i=0;i<n;i++)bits.push({x:innerWidth*rnd(-.05,1.05),y:rnd(-innerHeight*.7,-10),s:rnd(6,13),v:rnd(190,420),w:rnd(-60,60),a:rnd(0,6),r:rnd(-6,6),c:pick(cols)});if(!fxOn){fxOn=true;let l=performance.now();const f=t=>{const dt=Math.min(.05,(t-l)/1000);l=t;const[x]=fit($('fx'));bits=bits.filter(b=>b.y<innerHeight+20);for(const b of bits){b.y+=b.v*dt;b.x+=b.w*dt;b.a+=b.r*dt;x.save();x.translate(b.x,b.y);x.rotate(b.a);x.scale(1,Math.cos(b.a*2));x.fillStyle=b.c;x.fillRect(-b.s/2,-b.s*.35,b.s,b.s*.7);x.restore()}if(bits.length)requestAnimationFrame(f);else fxOn=false};requestAnimationFrame(f)}}
+const FEST=['#ffc31f','#fff6ea','#d3190f','#ff8a00'];
+
+/* ---- 回数だけ数える。失敗しても遊びは止めない ---- */
+function hit(e){try{if(location.protocol!=='https:')return;fetch('/api/hit',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({g:'2026',e})}).catch(()=>{})}catch(x){}}
+
+/* ---- 進行 ---- */
+let Y=null,nm='わたし',at=0,busy=false,fast=1,range={},shown=[],img=null,run=0;
+const show=id=>{for(const i of['top','game','res'])$(i).hidden=i!==id;document.body.className=id==='game'?'play':'';scrollTo(0,0)};
+/* 押すと早送りになる待ち時間 */
+function span(ms,fn){return new Promise(ok=>{let l=performance.now(),p=0;const f=t=>{p+=(t-l)*fast;l=t;const k=Math.min(1,Math.max(0,p/ms));fn&&fn(k);k<1?requestAnimationFrame(f):ok()};requestAnimationFrame(f)})}
+function setPrice(v,o){$('price').textContent=yen(v);const r=v/o-1;$('diff').className=v>=o?'up':'dn';$('diff').textContent=`前月比 ${r>=0?'+':'−'}${Math.abs(r*100).toFixed(1)}%`}
+function paint(){const[x,w,h]=fit($('cv'));chart(x,0,0,w,h,shown,{fs:Math.max(12,Math.min(14,w/28)),range})}
+async function cut(cls,html,ms){const c=$('cut');c.className=cls;c.querySelector('p').innerHTML=html;c.hidden=false;await span(ms);c.hidden=true}
+function shake(){if(CALM)return;const g=$('game');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake')}
+function begin(){run++;Y=makeYear();at=0;busy=false;fast=1;range={};shown=[];img=null;show('game');$('who').textContent=nm+'株';$('price').textContent=yen(START);$('diff').className='';$('diff').textContent='2026年の始値';
+  $('news').className='';$('news').querySelector('em').textContent='';$('news').querySelector('p').textContent='押すと、1か月すすむ';$('next').textContent='1月へ';$('next').classList.remove('wait');paint();hit('play');
+  try{if(!localStorage.getItem('owarine-seen')){localStorage.setItem('owarine-seen','1');hit('new')}}catch(e){}}
+async function step(){if(busy){fast=5;return}busy=true;fast=1;const b=Y.y[at++],N=$('news'),big=b.k==='s'||b.k==='c'||b.r;$('next').classList.add('wait');
+  N.className='';void N.offsetWidth;N.className='in';N.querySelector('em').textContent=b.m+'月'+(b.r>1?`　確変${b.r}か月目`:'');N.querySelector('p').textContent=b.t;SE.hit();
+  await span(big?560:330);
+  if(big&&b.r<2||!big&&R()<.07){SE.what();await cut('what','！？',480)}
+  if(b.r===1){SE.rush();burst(70,FEST);await cut('rush','確変<small>しばらく上がり続ける</small>',1150)}
+  else if(b.k==='s'){SE.stop();burst(40,FEST);await cut('stop','ストップ<br><b>高</b>',850)}
+  else if(b.k==='c'){SE.crash();await cut('crash','暴落',800);shake()}
+  const up=b.c>=b.o,cur={o:b.o,c:b.o,h:b.o,l:b.o};shown.push(cur);let last=-1;const D=big?900:620;
+  await span(D,k=>{const e=k<.5?2*k*k:1-(2-2*k)**2/2,z=(1-k)*Math.sin(k*23)*.22;cur.c=k===1?b.c:Math.max(1,Math.round(b.o+(b.c-b.o)*(e+z)));cur.h=k===1?b.h:Math.min(b.h,Math.max(cur.h,cur.c));cur.l=k===1?b.l:Math.max(b.l,Math.min(cur.l,cur.c));setPrice(cur.c,b.o);paint();const i=Math.floor(k*9);if(i!==last&&k<1){last=i;SE.tick(up,i)}});
+  if(!big)up?SE.up():SE.dn();
+  await span(180,paint);paint();
+  if(at===12){$('next').textContent='大納会';await span(b.k==='c'?700:450);await finale();return}
+  $('next').textContent=at+1+'月へ';$('next').classList.remove('wait');busy=false}
+async function finale(){const B=$('bell'),s=B.querySelector('svg'),p=B.querySelector('p');fast=1;p.textContent='';B.hidden=false;await span(380);
+  for(let i=0;i<3;i++){SE.bell();p.textContent='カーン！';await span(i<2?620:900,k=>{s.style.transform=CALM?'':`rotate(${Math.sin(k*Math.PI*(i<2?2:3))*17*(1-k*.6)*(i%2?-1:1)}deg)`;p.style.opacity=k>.7&&i<2?0:1})}
+  result();B.hidden=true}
+function result(){show('res');busy=false;const{ci,fin,ttl,y}=Y;document.body.classList.toggle('res10',ci<=1);document.body.classList.toggle('res1',ci===10);
+  $('rwho').textContent=`${nm}株　2026年の終値`;$('ttl').textContent='「'+ttl+'」';$('odds').textContent=oddsText(ci);const F=$('fin');F.className='num'+(fin>=10000?' long':'')+(fin>=START?' up':' dn');
+  const w=y.reduce((a,b)=>b.x<a.x?b:a),W=$('worst');W.textContent=w.x<0?`いちばん落ちた月は${w.m}月（−${Math.round(-w.x*100)}%）`:'落ちた月は、ひとつもありませんでした';if(w.x<0){const b=document.createElement('b');b.textContent=w.t;W.append(b)}
+  const[x,cw,ch]=fit($('rcv'));chart(x,0,0,cw,ch,y,{fs:12});const my=run,put=v=>{F.textContent=yen(v);const i=document.createElement('i');i.textContent='円';F.append(i)};
+  put(START);span(700,k=>{if(my===run)put(Math.round(START+(fin-START)*(1-(1-k)**3)))});if(fin>=START){SE.fin();burst(ci<=1?220:ci<=3?110:50,FEST)}else SE.dn();
+  picture().then(b=>{if(my===run)img=b});labels()}
+
+/* ---- 出す ---- */
+const canFile=()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'],{type:'image/png'})],'a.png',{type:'image/png'})]}))&&matchMedia('(pointer:coarse)').matches}catch(e){return false}};
+const text=()=>`2026年の自分の終値は ${yen(Y.fin)}円 でした。\n「${Y.ttl}」\n#2026年の終値\n`;
+function labels(){const c=canFile();$('sh1').textContent=c?'画像つきで見せる':'結果をXに出す';$('sh2').textContent=c?'文だけでXに出す':'画像を保存'}
+async function picture(){await document.fonts.load('40px Dela','終値円0123456789').catch(()=>{});const c=document.createElement('canvas');c.width=1080;c.height=1350;drawPic(c,Y);return new Promise(r=>c.toBlob(r,'image/png'))}
+function drawPic(c,Y){const x=c.getContext('2d'),W=1080,D='Dela,"Hiragino Sans","Noto Sans JP",sans-serif',f=Y.fin;x.fillStyle='#d3190f';x.fillRect(0,0,W,1350);x.fillStyle=f>=5000?'#ffc31f':'#fbdcc6';x.fillRect(0,150,W,1090);x.fillStyle='#1d1210';x.fillRect(0,150,W,10);x.fillRect(0,1230,W,10);
+  x.textBaseline='alphabetic';x.fillStyle='#fff6ea';x.font=`72px ${D}`;x.fillText('2026年の終値',56,104);
+  const s=yen(f);let z=300;do{z-=4;x.font=`${z}px ${D}`}while(x.measureText(s).width>W-112-120);const w=x.measureText(s).width;x.fillStyle=f>=START?'#d3190f':'#1b4b9b';x.fillText(s,50,190+z*.92);x.font=`84px ${D}`;x.fillText('円',50+w+14,190+z*.92);
+  chart(x,56,520,W-112,690,Y.y,{fs:30,lw:3,gatsu:true});
+  x.fillStyle='#fff6ea';x.font=`700 36px "Hiragino Sans","Noto Sans JP",sans-serif`;x.fillText('appkabu.vercel.app/2026/',56,1310)}
+function toX(){hit('share');window.open('https://x.com/intent/post?text='+encodeURIComponent(text())+'&url='+encodeURIComponent(URL_),'_blank','noopener')}
+let shot='';function openPic(){if(!img)return;if(shot)URL.revokeObjectURL(shot);shot=URL.createObjectURL(img);$('pic').querySelector('img').src=shot;$('pic').hidden=false;
+  if(!matchMedia('(pointer:coarse)').matches){const a=document.createElement('a');a.href=shot;a.download='2026年の終値.png';a.click()}}
+async function toImg(){if(!img)return toX();hit('share');try{await navigator.share({files:[new File([img],'owarine2026.png',{type:'image/png'})],text:text()+URL_})}catch(e){if(e&&e.name!=='AbortError')openPic()}}
+$('sh1').onclick=()=>canFile()?toImg():toX();$('sh2').onclick=()=>canFile()?toX():openPic();
+$('pic').querySelector('button').onclick=()=>$('pic').hidden=true;
+$('again').onclick=begin;$('mk').onclick=()=>hit('market');
+$('f').onsubmit=e=>{e.preventDefault();nm=$('nm').value.trim().slice(0,8)||'わたし';$('nm').blur();audio();begin()};
+$('game').onclick=()=>step();
+addEventListener('resize',()=>{if(!$('top').hidden)cover();else if(!$('game').hidden)paint();else if(Y){const[x,w,h]=fit($('rcv'));chart(x,0,0,w,h,Y.y,{fs:12})}});
+cover();
+</script></body></html>
