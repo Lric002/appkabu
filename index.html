@@ -815,6 +815,23 @@ tl-x.in-drop{animation:tldrop .5s cubic-bezier(.3,1.6,.5,1) both}
 .gctl .bets button.lk small{color:#ffb3b3}
 .gctl .lim{display:inline-block;margin-top:6px;font-size:12px;font-weight:800;color:#ffd93d}
 @keyframes tickf{0%{background:rgba(255,213,74,.45)}100%{background:transparent}}.tickf{animation:tickf .8s ease-out;border-radius:4px}
+/* ---- 株主の声 ---- */
+.bubble.nt{background:#fff3d4;color:#7a5600;margin-bottom:6px}.bubble.nt .mail{border-color:#c98f12}.bubble.nt .mail:after{border-color:#c98f12;border-top:0;border-left-color:transparent;border-right-color:transparent}.bubble.nt[hidden]{display:none}
+.vo{padding:12px 0;border-bottom:1px solid var(--line)}.vo:last-child{border-bottom:0}.vo.hit{background:#fff9e8;margin:0 -16px;padding:12px 16px}
+.voh{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub)}.voh b{font-size:13px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.voh time{color:var(--mute);flex:none}.voh .tag{margin:0;flex:none}
+.voh .rp{margin-left:auto;flex:none;font-size:11px;color:var(--mute);padding:6px 0 6px 10px}
+.vob{font-size:14.5px;line-height:1.55;margin-top:3px;overflow-wrap:anywhere}
+.vor{margin-top:8px;padding:9px 11px;background:var(--soft);border-radius:10px;font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}.vor .voh{margin-bottom:2px}
+.dvb{flex:none;font-size:11px;font-weight:700;color:#fff;background:var(--acc);border-radius:4px;padding:1px 6px}
+.vod{margin-top:8px;padding:9px 11px;border:1px solid #bfe6d0;background:#f3fbf6;border-radius:10px;font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}.vod b{display:block;font-size:12px;color:#1f8a52}
+.voa{display:flex;gap:6px;margin-top:8px}.voa button{border:1px solid #d6d9de;border-radius:14px;padding:6px 12px;font-size:12.5px;font-weight:600}
+.vobuy{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:12px}.vobuy span{flex:1;font-size:13px}.vobuy button{flex:none;background:#e5605f;color:#fff;font-weight:700;font-size:13px;padding:9px 14px;border-radius:9px}
+.voq{padding:9px 11px;background:var(--soft);border-radius:10px;font-size:13.5px;margin-bottom:4px;overflow-wrap:anywhere}
+.vocnt{text-align:right;font-size:11px;color:var(--mute);margin-top:3px}
+.volist{list-style:none}.volist li{padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;overflow-wrap:anywhere}.volist small{display:block;font-size:11.5px;color:var(--sub)}
+.ntr{display:block;width:100%;text-align:left;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.5px;overflow-wrap:anywhere}.ntr small{display:block;font-size:12px;color:var(--sub)}.ntr.new b:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:2px}
+.nav button{position:relative}.nav button.has:after{content:'';position:absolute;top:6px;left:calc(50% + 9px);width:8px;height:8px;border-radius:50%;background:var(--red)}
+
 /* 初めて開いたとき、本物の相場が届くまで見本の銘柄を見せない */
 .boot #v-home,.boot #tape,.boot #cta{visibility:hidden}
 </style>
@@ -838,6 +855,7 @@ tl-x.in-drop{animation:tldrop .5s cubic-bezier(.3,1.6,.5,1) both}
 <section class="view on" id="v-home">
   <div class="tape" aria-label="株価の電光掲示板"><div class="tape-in" id="tape"></div></div>
   <div class="hero">
+  <button class="bubble nt" id="ntBub" hidden><span class="mail"><i id="ntN">0</i></span><span id="ntT"></span></button>
   <button class="bubble" id="bubble"><span class="mail"><i id="bubN">0</i></span><span id="bubT">ニュースがあります</span></button>
   <div class="ban" id="ban"></div>
   <div class="dots" id="dots"></div>
@@ -883,6 +901,11 @@ tl-x.in-drop{animation:tldrop .5s cubic-bezier(.3,1.6,.5,1) both}
     <div class="ohlc" id="ohlc"></div>
     <div class="fdesc" id="fdesc"></div>
     <div class="attr">チャート：<a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts</div>
+  </section>
+
+  <section class="sec" id="voSec" hidden>
+    <div class="sh"><h2>株主の声</h2><small id="voN"></small></div>
+    <div id="voBody"></div>
   </section>
 
   <section class="sec deco">
@@ -969,6 +992,11 @@ tl-x.in-drop{animation:tldrop .5s cubic-bezier(.3,1.6,.5,1) both}
     </details>
     <div id="devBox" style="margin-top:16px"></div>
   </section>
+  <section class="sec" id="ntSec" hidden>
+    <div class="sh"><h2>お知らせ</h2><small id="ntS"></small></div>
+    <p class="note" style="margin-bottom:6px">送った声への返事や、自分のアプリに届いた声はここで見られます。</p>
+    <button class="btn" id="ntOpen">お知らせを見る</button>
+  </section>
   <section class="sec" id="privSec">
     <div class="sh"><h2>あなたの情報</h2><small>運営は持っていません</small></div>
     <ul class="f" style="padding-left:1.2em;font-size:13px;line-height:1.7">
@@ -976,6 +1004,7 @@ tl-x.in-drop{animation:tldrop .5s cubic-bezier(.3,1.6,.5,1) both}
       <li>ゲームの記録は<b>この端末の中だけ</b>に保存されます。運営のサーバーには送られず、運営も見られません。</li>
       <li>このページは外部への送信をブロックする設定にしています（通信・フォーム送信・外部画像・参照元の送信を禁止）。</li>
       <li>例外は、上場のときに App Store のURLを読み込むボタンを押したときだけ。アプリの番号を Apple に問い合わせます。</li>
+      <li>「株主の声」に書いた文章と表示名だけは、みんなが読めるようにサーバーに保存されます。本名や連絡先は書かないでください。</li>
       <li>シェアのリンクに入るのは銘柄の番号だけです。あなたが誰かは入りません。</li>
     </ul>
     <button class="btn" id="wipeBtn" style="margin-top:8px">この端末の記録をすべて消す</button> <span class="note" id="wipeMsg"></span>
@@ -997,6 +1026,7 @@ tl-x.in-drop{animation:tldrop .5s cubic-bezier(.3,1.6,.5,1) both}
     <p class="note" style="margin-bottom:6px">お詫びやプレゼントに。コインや株を1人1回ずつ配れるコードを作ります。</p>
     <button class="pri" id="gfAdm">特典コードを作る</button>
     <button class="pri" id="lbAdm" style="margin-top:8px;background:#fff;color:var(--ink);border:1px solid #d6d9de">アカウントリンクをまとめて入れる</button>
+    <button class="pri" id="voAdm" style="margin-top:8px;background:#fff;color:var(--ink);border:1px solid #d6d9de">通報された「株主の声」を見る</button>
     <button class="pri" id="demoAdm" style="margin-top:8px;background:#fff;color:var(--ink);border:1px solid #d6d9de">見本アプリを整理する</button>
   </section>
   <section class="sec">
@@ -1411,6 +1441,7 @@ function renderAll(path){try{renderAcct()}catch(e){}
   $('fSub').textContent=`${S.day}日目の終値・前日比　株主 ${holders(a)}人　★${a.rating.toFixed(1)}${realUrl(a)?`　▶ 遊ばれた ${fmt(a.plays||0)}回`:''}`;
   $('fdesc').innerHTML=`<span>${esc(a.br?a.br.tag:a.desc)}</span><button id="fd2">アプリ紹介 ›</button>`;$('fd2').onclick=()=>detail(a);$('fPlay').innerHTML=playBtn(a);bindPlay($('fPlay'));
   $('ctaPx').textContent=`${fmt(last(a),1)}コイン`;
+  renderVo(a);renderNt();
   // carousels
   const card=(x,i,sub)=>{const pv=x.bars.length>1?x.bars[x.bars.length-2].c:last(x),df=last(x)-pv;return`<button class="rc" data-id="${x.id}"><span class="rib">${i+1}</span><div class="lft"><b>${esc(x.name)}</b><small>${esc(x.univ)}・${sub}</small><small>現在の株価</small><div class="p">${fmt(last(x),1)}<em>コイン</em></div><div class="c ${cls(df)}">${df>=0?'+':''}${fmt(df,1)}（${pct(chg(x))}）</div></div><div class="rgt"><div class="mm">1ヶ月のチャートの動き</div>${spark(x,30,132,86)}</div></button>`};
   $('carVol').innerHTML=[...L].sort((p,q)=>vol1(q)-vol1(p)).slice(0,8).map((x,i)=>card(x,i,`${fmt(vol1(x))}株`)).join('');
@@ -1442,7 +1473,7 @@ function renderAll(path){try{renderAcct()}catch(e){}
   const W=S.watch.map(id=>S.apps[id]).filter(x=>x&&S.day>=x.ipo);
   $('watch').innerHTML=W.length?W.map(x=>row(x)).join(''):'<p class="empty">銘柄の☆を押すとここに並びます。</p>';bindRows($('watch'));
   // news
-  $('news').innerHTML=S.news.map(n=>{const m=n.t.match(/^【(.+?)】(.*)$/);return`<li><time>${n.day}日目</time>${m?`<span class="k ${/好材料|急騰|ストップ高|新規上場/.test(m[1])?'u':/悪材料|ストップ安/.test(m[1])?'d':''}">${esc(m[1])}</span>${esc(m[2])}`:esc(n.t)}</li>`}).join('');
+  $('news').innerHTML=S.news.map(n=>{const m=n.t.match(/^【(.+?)】(.*)$/);return`<li><time>${n.day}日目</time>${m?`<span class="k ${/好材料|急騰|ストップ高|新規上場|株主の声/.test(m[1])?'u':/悪材料|ストップ安/.test(m[1])?'d':''}">${esc(m[1])}</span>${esc(m[2])}`:esc(n.t)}</li>`}).join('');
   renderDev();
   if(path)animateBar(path);else if(liveNow)liveChart();else setChart();
 }
@@ -1481,11 +1512,12 @@ function detail(a){const ex=a.ex||['—',1,'—','—',['—'],''],B=a.bars,b=a.
    <h4>更新履歴</h4><ul class="logl">${(a.log||[]).slice(0,5).map(l=>`<li><span>v${l.v}</span><span>${l.day}日目</span>${esc(l.n)}</li>`).join('')||'<li class="note">まだありません</li>'}</ul>
    <h4>この銘柄のニュース</h4><ul class="logl">${mynews.map(n=>`<li style="grid-template-columns:4em 1fr"><span>${n.day}日目</span>${esc(n.t.replace(/^【(.+?)】/,'$1：'))}</li>`).join('')||'<li class="note">まだありません</li>'}</ul>
    ${realUrl(a)?playBtn(a):`<button class="pri" id="dStore" style="background:#fff;color:var(--ink);border:1px solid #d6d9de">${a.plat==='web'?'サイトを開く':'App Storeで見る'}</button><p class="note" style="margin-top:4px">見本のアプリなので、実際には開きません。</p>`}
+   ${API?'<button class="pri" id="dVo" style="background:#fff;color:var(--ink);border:1px solid #d6d9de">株主の声を見る</button>':''}
    <h4>レビューする</h4>${isMine(a.id)?'<p class="note">自分のアプリにはレビューできません</p>':(S.myRv||{})[a.id]?`<p class="note">あなたは★${S.myRv[a.id]}をつけました</p>`:`<div class="rvst">${[1,2,3,4,5].map(n=>`<button data-rv="${n}" aria-label="★${n}">★</button>`).join('')}</div><p class="note">使ってみた感想で★をつけてください（1銘柄1回）。星は株価に効きます。</p>`}
    <button class="go" id="dBuy" style="margin-top:8px">この銘柄を買う</button>
    <button class="pri" id="dShare" style="background:#fff;color:var(--ink);border:1px solid #d6d9de;margin-top:8px">この銘柄をシェア（見た人は1株もらえる）</button>
    ${a.proxy&&!a.verified?'<button class="pri" id="dClaim" style="background:#fff;color:var(--ink);border:1px dashed #b9c0c7;margin-top:8px">これは自分のアプリです（オーナーコードを入れる）</button>':''}${linkEditor(a,'d')}${adminBox(a)}</div>`);bindAdmin(a);bindLinkEditor(a,'d');
-  bindSheet();bindPlay($('sheetBody'));if($('dStore'))$('dStore').onclick=()=>{countPlay(a);if(a.url&&/^https:\/\//.test(a.url)){window.open(a.url,'_blank','noopener,noreferrer');return}toast('見本のアプリなので開けません')};$('dBuy').onclick=()=>buy(a,1);$('sheetBody').querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const n=+b.dataset.rv;S.myRv=S.myRv||{};if(S.myRv[a.id]||isMine(a.id))return;S.myRv[a.id]=n;addRv(a,n);save();toast(`★${n}をつけました（いまの評価 ★${a.rating.toFixed(1)}）`);detail(a);renderAll()});$('dShare').onclick=()=>shareStock(a);if($('dClaim'))$('dClaim').onclick=()=>claimSheet(a)}
+  bindSheet();bindPlay($('sheetBody'));if($('dStore'))$('dStore').onclick=()=>{countPlay(a);if(a.url&&/^https:\/\//.test(a.url)){window.open(a.url,'_blank','noopener,noreferrer');return}toast('見本のアプリなので開けません')};if($('dVo'))$('dVo').onclick=()=>voSheet(a,{f:'all'});$('dBuy').onclick=()=>buy(a,1);$('sheetBody').querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const n=+b.dataset.rv;S.myRv=S.myRv||{};if(S.myRv[a.id]||isMine(a.id))return;S.myRv[a.id]=n;addRv(a,n);save();toast(`★${n}をつけました（いまの評価 ★${a.rating.toFixed(1)}）`);detail(a);renderAll()});$('dShare').onclick=()=>shareStock(a);if($('dClaim'))$('dClaim').onclick=()=>claimSheet(a)}
 
 function buy(a,sd){side=sd;const h=S.me.pos[a.id],mine=isMine(a.id);
   const mb=maxBuy(a),def=sd>0?Math.max(1,Math.min(10,mb)):(h?h.q:1);
@@ -1517,13 +1549,14 @@ function renderDev(){$('listInfo').innerHTML=`<b>上場のルール</b><br>・�
   const a=S.apps[curMy()],ok=S.day>=a.ipo,ip=invProfit();if(a.waiting||a.delisted||a.rejected){box.innerHTML=tabs+`<div class="sh" style="margin-top:4px"><h2>${esc(a.name)}</h2><small>${a.waiting?'順番待ち':'上場廃止'}</small></div><p class="note">${a.waiting?`上場数が${LIST_MAX}社に達しています。どこかが上場廃止になって枠が空いたら、次の日に上場します。`:(a.rejected?'上場は見送りになりました。':`${a.delisted}日目に上場廃止になりました。`)}</p>`+(room>0&&!isAdmin()?ocHTML:'');bindSw();return}
   box.innerHTML=tabs+`<div class="sh" style="margin-top:4px"><h2>${esc(a.name)}</h2><small>${ok?`株価 ${fmt(last(a),1)}`:'明日上場'}</small></div>
   <table class="t2"><tr><td>株主</td><td>${holders(a)}人</td></tr><tr><td>アプリ紹介を見た</td><td>${a.views}</td></tr><tr><td>遊ばれた回数（累計）</td><td>${fmt(a.plays||0)}回</td></tr><tr><td>遊ばれた回数（直近7日）</td><td>${fmt(plays7(a))}回</td></tr></table>
+  ${API&&ok?'<button class="pri" id="devVo" style="margin-top:12px">届いた「株主の声」を見る</button>':''}
   <button class="btn" id="devUpd" style="margin-top:10px">アップデートを出した</button> <label class="btn icbtn" for="myIc" style="margin-top:10px">アイコンを変える</label><input id="myIc" type="file" accept="image/*" hidden> <label class="btn icbtn" for="myOg" style="margin-top:10px">リンク画像を変える</label><input id="myOg" type="file" accept="image/*" hidden>
   ${linkEditor(a,'m')}<div class="sh" style="margin-top:18px"><h2>株価バッジ</h2><small>サイトやXのプロフに貼れる画像</small></div>${badgeHTML(a)}
   <div class="sh" style="margin-top:18px"><h2>自社株買い</h2></div>
   <table class="t2"><tr><td>ほかの銘柄への投資の利益</td><td class="${cls(ip)}">${ip>=0?'+':''}${fmt(ip)}</td></tr><tr><td>今週の枠（300＋利益の半分）</td><td>${fmt(bbCap())}</td></tr><tr><td>残り</td><td>${fmt(bbLeft())}</td></tr><tr><td>売れない株（7日しばり）</td><td>${locked(a.id)}株</td></tr></table>
   <div class="fm"><label for="bbAmt">使うコイン</label><input id="bbAmt" type="number" min="1" value="${Math.min(bbLeft(),Math.floor(S.me.cash))}"></div>
   <button class="pri" id="bbBtn" style="background:var(--up)" ${ok&&bbLeft()>0&&S.me.bbDay!==S.day?'':'disabled'}>自社株買いする</button>
-  <p class="note" id="bbMsg" style="margin-top:8px">1日1回まで／枠は毎週リセット／買った株は7日間売れない／押し上げる力はふつうの買いの半分／ニュースで発表。ほかのアプリに投資して利益を出すほど枠が大きくなります。${L.length>1?'枠と1日1回は、あなたの全アプリで共通です。':''}</p>`+(room>0&&!isAdmin()?ocHTML:'');bindSw();bindLinkEditor(a,'m');
+  <p class="note" id="bbMsg" style="margin-top:8px">1日1回まで／枠は毎週リセット／買った株は7日間売れない／押し上げる力はふつうの買いの半分／ニュースで発表。ほかのアプリに投資して利益を出すほど枠が大きくなります。${L.length>1?'枠と1日1回は、あなたの全アプリで共通です。':''}</p>`+(room>0&&!isAdmin()?ocHTML:'');bindSw();bindLinkEditor(a,'m');if($('devVo'))$('devVo').onclick=()=>voSheet(a,{f:'all'});
   $('bbBtn').onclick=()=>{const amt=Math.min(Math.floor(+$('bbAmt').value||0),bbLeft(),Math.floor(S.me.cash));let q=Math.floor(amt/last(a));while(q>0){const Q=quote(a,q,.5);if(!Q.err&&Q.tot<=amt)break;q--}
     if(q<1){$('bbMsg').textContent='コインが足りないか、枠が残っていません。';return}const e=trade(S.me,a,q,.5);if(e){$('bbMsg').textContent=e;return}
     S.me.bbUsed=(S.me.bbUsed||0)+lastFill.tot;S.me.bbDay=S.day;(S.me.lock=S.me.lock||[]).push({d:S.day,q,id:a.id});
@@ -2158,6 +2191,70 @@ function fromInvite(){const m=(location.hash||'').match(/[#&]inv=([A-Za-z0-9_-]+
   toast('アプリの紹介は、作ったあなたの言葉でどうぞ')};
  return true}
 
+/* ---------- 株主の声（本番版だけ。読み書きはサーバーで、株価には使わない） ---------- */
+const VO={},VK={kansou:'感想',youbou:'要望'},NTX={new:'株主から新しい声',reply:'開発者から返事',done:'あなたの要望が実装されました'};let voF='all';
+const nOf=t=>Array.from(t).length;
+async function voLoad(id,o={}){const d=await apiFetch(`/voices?app=${id}`+(o.before?`&before=${o.before}`:'')+(o.focus?`&focus=${o.focus}`:''));
+  if(o.before&&VO[id]){VO[id].voices.push(...d.voices);VO[id].more=d.more}else VO[id]={...d,at:Date.now()};return VO[id]}
+const hasStock=a=>((S.me.pos[a.id]||{}).q||0)>0;
+// 1件ぶん。文章はすべて esc() を通す
+function voCard(v,a,o={}){const own=o.own&&isMine(a.id)&&!v.devHidden;
+  return`<div class="vo ${o.focus===v.id?'hit':''}" data-vo="${v.id}"><div class="voh"><span class="tag ${v.kind==='youbou'?'g':''}">${VK[v.kind]||''}</span><b>${esc(v.nick)}</b><time>${v.day}日目</time>${v.mine?'<span class="rp">自分の声</span>':o.adm?'':`<button class="rp" data-vrep="${v.id}">通報</button>`}</div>
+   <div class="vob">${esc(v.body)}</div>${v.reply?`<div class="vor"><div class="voh"><span class="dvb">開発者</span><b>${esc(a.name)}</b><time>${v.replyDay}日目</time></div>${esc(v.reply)}</div>`:''}
+   ${v.note?`<div class="vod"><b>株主の声で実装しました・${v.doneDay}日目</b>${esc(v.note)}</div>`:''}${o.own&&isMine(a.id)&&v.devHidden?'<p class="note" style="margin-top:6px">運営が返事を非表示にしました</p>':''}
+   ${own?`<div class="voa"><button data-vre="${v.id}">${v.reply?'返事を書き直す':'返事する'}</button>${v.kind==='youbou'&&!v.note?`<button data-vdn="${v.id}">実装しました</button>`:''}</div>`:''}</div>`}
+function voAsk(a){return isMine(a.id)?'':hasStock(a)?`<button class="pri" data-vsend style="margin-top:12px">開発者に声を送る</button>`:`<div class="vobuy"><span>株主になると声を送れます</span><button data-vbuy>この銘柄を買う</button></div>`}
+function bindVo(root,a,back){const V=id=>[...(VO[a.id]?.voices||[]),...(VO[a.id]?.done||[])].find(v=>v.id===+id);
+  root.querySelectorAll('[data-vsend]').forEach(b=>b.onclick=()=>voSend(a));root.querySelectorAll('[data-vbuy]').forEach(b=>b.onclick=()=>buy(a,1));
+  root.querySelectorAll('[data-vrep]').forEach(b=>b.onclick=()=>voReport(a,V(b.dataset.vrep),back));
+  root.querySelectorAll('[data-vre]').forEach(b=>b.onclick=()=>voWrite(a,V(b.dataset.vre),'reply'));root.querySelectorAll('[data-vdn]').forEach(b=>b.onclick=()=>voWrite(a,V(b.dataset.vdn),'done'))}
+// 銘柄ページの欄：新しい3件と、実装したもの
+function renderVo(a){const s=$('voSec');if(!s)return;s.hidden=!API||!a;if(s.hidden)return;const d=VO[a.id];
+  if((!d||Date.now()-d.at>60000)&&renderVo.busy!==a.id){renderVo.busy=a.id;voLoad(a.id).catch(()=>{VO[a.id]=VO[a.id]||{voices:[],done:[],total:0,err:1};VO[a.id].at=Date.now()}).finally(()=>{renderVo.busy=null;renderVo(S.apps[sel])})}
+  const key=[a.id,hasStock(a),isMine(a.id),d?d.at+'/'+d.voices.length:0].join();if(renderVo.key===key)return;renderVo.key=key;
+  $('voN').textContent=d&&d.total?`${d.total}件`:'';
+  const D=d?d.done:[];$('voBody').innerHTML=(!d?'<p class="empty">読み込んでいます</p>':d.err?'<p class="empty">いまは読み込めません</p>':d.voices.length?d.voices.slice(0,3).map(v=>voCard(v,a,{own:1})).join(''):`<p class="empty">まだ声はありません。${isMine(a.id)?'届くとお知らせします。':hasStock(a)?'最初のひとことをどうぞ。':''}</p>`)
+   +(d&&d.total>3?`<button class="link" id="voAll" style="width:100%">${d.total}件ぜんぶ読む</button>`:'')+voAsk(a)
+   +(D.length?`<div class="sh" style="margin:20px 0 4px"><h2>株主の声で実装したもの</h2><small>${D.length}件</small></div><ul class="volist">${D.slice(0,3).map(doneLi).join('')}</ul>${D.length>3?'<button class="link" id="voDone" style="width:100%">ぜんぶ見る</button>':''}`:'');
+  bindVo($('voBody'),a);if($('voAll'))$('voAll').onclick=()=>voSheet(a,{f:'all'});if($('voDone'))$('voDone').onclick=()=>voSheet(a,{f:'done'})}
+const doneLi=v=>`<li>${esc(v.note)}<small>${v.doneDay}日目・提案 ${esc(v.nick)} さん「${esc(v.body)}」</small></li>`;
+// 全部読む
+async function voSheet(a,o={}){if(o.f)voF=o.f;const draw=()=>{const d=VO[a.id],L=voF==='done'?d.done:d.voices.filter(v=>voF==='all'||v.kind===voF);
+    openSheet(shd('株主の声・'+esc(a.name))+`<div class="pfseg">${[['all','すべて'],['kansou','感想'],['youbou','要望'],['done','実装したもの']].map(([k,n])=>`<button data-vf="${k}" class="${k===voF?'on':''}">${n}</button>`).join('')}</div>
+     ${L.length?(voF==='done'?`<ul class="volist">${L.map(doneLi).join('')}</ul>`:L.map(v=>voCard(v,a,{own:1,focus:o.focus})).join('')):'<p class="empty">まだありません</p>'}
+     ${d.more&&voF!=='done'?'<button class="link" id="voMore" style="width:100%">もっと前の声</button>':''}${voAsk(a)}<p class="note" style="margin-top:12px">書けるのは株主だけで、AI投資家は書きません。声の数で株価は動きません。</p>`);bindSheet();const B=$('sheetBody');bindVo(B,a);
+    B.querySelectorAll('[data-vf]').forEach(b=>b.onclick=()=>{voF=b.dataset.vf;o.focus=null;draw()});
+    if($('voMore'))$('voMore').onclick=async()=>{const y=$('sheet').scrollTop;$('voMore').disabled=true;try{await voLoad(a.id,{before:Math.min(...d.voices.map(v=>v.id))});draw();$('sheet').scrollTop=y}catch(e){toast(e.message);$('voMore').disabled=false}}
+    const h=B.querySelector('.vo.hit');if(h)h.scrollIntoView({block:'center'})};
+  try{await voLoad(a.id,{focus:o.focus});draw();renderVo(S.apps[sel])}catch(e){toast(e.message)}}
+const cnt=(i,c,n)=>{const f=()=>{$(c).textContent=`${nOf($(i).value.trim())} / ${n}`};$(i).oninput=f;f()};
+function voSend(a){let kind='kansou';openSheet(shd(esc(a.name)+' に声を送る')+`<div class="fm"><div class="seg" id="vsK" style="display:flex"><button type="button" data-k="kansou" class="on" style="flex:1">感想</button><button type="button" data-k="youbou" style="flex:1">要望</button></div>
+   <label for="vsT" id="vsL"></label><textarea id="vsT" rows="3" maxlength="200"></textarea><div class="vocnt" id="vsC"></div>
+   <label for="vsN">表示名（任意）</label><input id="vsN" maxlength="24" value="${esc(S.nick||'')}" placeholder="空欄なら「名無しの株主」" autocomplete="off"></div>
+   <p class="note" style="margin-top:8px">文章と表示名はだれでも読めます。本名や連絡先は書かないでください。売ったあとも残ります。</p><button class="go" id="vsGo" style="margin-top:12px">送る</button><p class="msg" id="vsM"></p>`);bindSheet();
+  const set=()=>{$('vsL').textContent=kind==='youbou'?'こうなったらうれしい、を書く':'使ってみてどうだった？';$('vsT').placeholder=kind==='youbou'?'例：文字をもう少し大きくしてほしい':'例：2面のボスで30分とけた';document.querySelectorAll('#vsK button').forEach(b=>b.classList.toggle('on',b.dataset.k===kind))};set();cnt('vsT','vsC',100);
+  document.querySelectorAll('#vsK button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;set()});
+  $('vsGo').onclick=async()=>{$('vsGo').disabled=true;$('vsM').textContent='';if(nOf($('vsT').value.trim())>100){$('vsM').textContent='100文字までです';$('vsGo').disabled=false;return}
+    try{await apiPost('voiceSend',{id:a.id,kind,body:$('vsT').value,nick:$('vsN').value});await voLoad(a.id).catch(()=>{});closeSheet();renderAll();toast('声を送りました')}catch(e){$('vsM').textContent=e.message;$('vsGo').disabled=false}}}
+function voWrite(a,v,mode){if(!v)return;const dn=mode==='done',n=dn?40:140;openSheet(shd(dn?'実装しました':'返事する')+`<div class="voq"><small style="color:var(--sub)">${esc(v.nick)} さん</small><br>${esc(v.body)}</div>
+   <div class="fm"><label for="vwT">${dn?'変えたところ（ひとこと）':'返事'}</label><textarea id="vwT" rows="${dn?2:4}" maxlength="${n*2}" placeholder="${dn?'例：設定で文字の大きさを選べるようにした':''}">${dn?'':esc(v.reply||'')}</textarea><div class="vocnt" id="vwC"></div></div>
+   ${dn?`<p class="note" style="margin-top:6px">市場ニュースに流れ、${esc(v.nick)} さんにも知らせます。あとから取り消せません。</p>`:''}<button class="go" id="vwGo" style="margin-top:10px">${dn?'ニュースに流す':'返事を送る'}</button><p class="msg" id="vwM"></p>`);bindSheet();cnt('vwT','vwC',n);
+  $('vwGo').onclick=async()=>{$('vwGo').disabled=true;$('vwM').textContent='';if(nOf($('vwT').value.trim())>n){$('vwM').textContent=`${n}文字までです`;$('vwGo').disabled=false;return}
+    try{await apiPost(dn?'voiceDone':'voiceReply',{id:v.id,[dn?'note':'text']:$('vwT').value});toast(dn?'市場ニュースに流しました':'返事を送りました');renderAll();voSheet(a,{f:'all',focus:v.id})}catch(e){$('vwM').textContent=e.message;$('vwGo').disabled=false}}}
+function voReport(a,v){if(!v)return;openSheet(shd('この声を通報する')+`<div class="voq">${esc(v.nick)}<br>${esc(v.body)}${v.reply?`<br><small>開発者の返事：${esc(v.reply)}</small>`:''}</div><p class="note">悪口・個人情報・宣伝などがあれば運営に知らせてください。運営が見て、問題があれば非表示にします。</p><button class="pri" id="vrGo" style="background:#c94a4a">通報する</button><p class="msg" id="vrM"></p>`);bindSheet();
+  $('vrGo').onclick=async()=>{$('vrGo').disabled=true;try{await apiPost('voiceReport',{id:v.id});closeSheet();toast('運営に知らせました')}catch(e){$('vrM').textContent=e.message;$('vrGo').disabled=false}}}
+// お知らせ（届いた声・返事・実装）
+function renderNt(){const n=S.nt||{n:0},b=$('ntBub'),a=S.apps[n.app];b.hidden=!API||!n.n;$('ntSec').hidden=!API;$('ntN').textContent=n.n;$('ntT').textContent=n.n&&a?`${a.name}：${NTX[n.kind]||''}`:'';$('ntS').textContent=n.n?`新着 ${n.n}件`:'';document.querySelector('#nav [data-v=me]').classList.toggle('has',!!(API&&n.n))}
+async function ntSheet(){try{const d=await apiFetch('/voices?notices=1'),L=d.notices.filter(x=>S.apps[x.app]);
+  openSheet(shd('お知らせ')+(L.length?L.map((x,i)=>`<button class="ntr ${x.read?'':'new'}" data-nt="${i}"><b>${esc(S.apps[x.app].name)}：${NTX[x.kind]}</b><br>${esc(x.kind==='new'?x.body:x.text)}<small>${x.kind==='new'?esc(x.nick)+' さん':'あなたの声「'+esc(x.body)+'」'}</small></button>`).join(''):'<p class="empty">まだありません。送った声に返事がつくとここに届きます。</p>'));bindSheet();
+  $('sheetBody').querySelectorAll('[data-nt]').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.nt];voSheet(S.apps[x.app],{f:'all',focus:x.voice})});
+  if(d.nt.n&&d.notices.length)apiPost('noticeRead',{upto:d.notices[0].id}).then(r=>{S.nt=r.nt;save();renderNt()}).catch(()=>{})}catch(e){toast(e.message)}}
+// 運営：通報された声
+async function voAdmin(){try{const L=(await apiFetch('/voices?reported=1',{admin:true})).voices.filter(v=>S.apps[v.app]);
+  openSheet(shd('通報された声')+`<p class="note">非表示にすると、全員の画面と市場ニュースから消えます。戻すこともできます（ニュースは戻りません）。</p>`+(L.length?L.map(v=>`<div><p class="note" style="margin-top:12px"><b>${esc(S.apps[v.app].name)}</b>・通報 ${v.reports}件${v.hidden?'・非表示中':''}${v.devHidden?'・返事を非表示中':''}</p>${voCard({...v,devHidden:false},S.apps[v.app],{adm:1})}<div class="voa" style="margin:0 0 8px">${v.hidden?`<button data-vh="${v.id},0,">表示に戻す</button>`:`<button data-vh="${v.id},1,">声ごと非表示</button>`}${v.reply||v.note?(v.devHidden?`<button data-vh="${v.id},0,dev">返事を戻す</button>`:`<button data-vh="${v.id},1,dev">返事だけ非表示</button>`):''}${v.reports&&!v.hidden?`<button data-vh="${v.id},0,">問題なし</button>`:''}</div></div>`).join(''):'<p class="empty">通報はありません</p>'));bindSheet();
+  $('sheetBody').querySelectorAll('[data-vh]').forEach(b=>b.onclick=async()=>{const[id,h,part]=b.dataset.vh.split(',');b.disabled=true;try{await apiPost('admin.voiceHide',{id:+id,hide:h==='1',part});for(const k in VO)delete VO[k];renderAll();voAdmin()}catch(e){toast(e.message);b.disabled=false}})}catch(e){toast(e.message)}}
+$('ntBub').onclick=ntSheet;$('ntOpen').onclick=ntSheet;$('voAdm').onclick=voAdmin;
+
 /* ---------- 場中のリアルタイム値動き（見ている間、数秒ごとに小刻みに動く） ---------- */
 let liveNow=false;
 function liveChart(){if(!chart)return;const a=S.apps[sel],b=a&&a.bars[a.bars.length-1];if(!b)return;try{cs.update({time:b.t,open:b.o,high:b.h,low:b.l,close:b.c});ls.update({time:b.t,value:b.c});vs.update({time:b.t,value:b.v,color:'rgba(150,160,170,.35)'})}catch(e){setChart()}ohlc(null)}
@@ -2190,7 +2287,7 @@ function applyServer(d){if(!d)return;
   if(d.apps&&!d.market){for(const a of d.apps){if(S.apps[a.id]&&S.apps[a.id].id===a.id)S.apps[a.id]=a;else if(a.id===S.apps.length)S.apps.push(a)}}
   if(d.lite&&!d.market){if(!mergeLite(d.lite))setTimeout(()=>apiPull(true),0)}
   if(d.market){S.srv=1;const M=d.market;S.day=M.day;S.apps=M.apps;S.pending=M.pending||[];S.news=M.news||[];S.herd=M.herd;S.bots=(M.bots||[]).map(b=>({...b,pos:b.pos||{}}))}
-  if(d.user){const u=d.user;S.me=u.me;S.myApp=u.myApp;S.myApps=u.myApps||(u.myApp!=null?[u.myApp]:[]);S.myRv=u.myRv||{};S.ga={...(S.ga||{}),...(u.ga||{}),log:(u.ga&&u.ga.log)||(S.ga&&S.ga.log)||[]};S.saveBonus=u.saveBonus||0;if(u.acct&&!S.acct)S.acct={k:u.acct.k,at:Date.now()}}
+  if(d.user){const u=d.user;S.me=u.me;S.myApp=u.myApp;S.myApps=u.myApps||(u.myApp!=null?[u.myApp]:[]);S.myRv=u.myRv||{};S.ga={...(S.ga||{}),...(u.ga||{}),log:(u.ga&&u.ga.log)||(S.ga&&S.ga.log)||[]};S.saveBonus=u.saveBonus||0;S.nick=u.nick||'';if(u.nt)S.nt=u.nt;if(u.acct&&!S.acct)S.acct={k:u.acct.k,at:Date.now()}}
   if(S.revPend!=null&&S.apps[S.revPend]?.rejected){const a=S.apps[S.revPend];{S.revPend=null;setTimeout(()=>{openSheet(shd('上場は見送りになりました')+`<p class="note">「${esc(a.name)}」の上場申請は見送りになりました。${a.rejNote?'<br>理由：'+esc(a.rejNote):''}<br>内容を直して、もう一度申請できます。</p><button class="go" data-x>OK</button>`);bindSheet()},600)}}
   if(S.revPend!=null){const a=S.apps[S.revPend];if(a&&!a.review&&S.day>=a.ipo&&!a.delisted){S.revPend=null;setTimeout(()=>{try{ipoCelebrate(a,false,0)}catch(e){toast(a.name+' が上場しました')}},600)}}
   if(isAdmin()){const rv=S.apps.filter(a=>a.review&&!a.delisted&&!a.waiting);const ids=rv.map(a=>a.id).join(',');if(ids&&ids!==S.revSeen){const nw=rv.filter(a=>!(S.revSeen||'').split(',').includes(String(a.id)));if(nw.length){toast(`上場の申請が届きました：${nw.map(a=>a.name).join('、')}（ホームの「新規上場・上場予定」で承認できます）`);buzz([60,40,60]);try{if(document.hidden&&window.Notification&&Notification.permission==='granted')new Notification('上場の申請が届きました',{body:nw.map(a=>a.name).join('、')})}catch(e){}}}S.revSeen=ids}
